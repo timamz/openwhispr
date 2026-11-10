@@ -259,6 +259,10 @@ export const openaiProvider: InferenceProvider = {
             requestBody.input = buildMessages(type);
             requestBody.store = false;
             requestBody.max_output_tokens = maxTokens;
+            if (!isCustomEndpoint && model === "gpt-6-luna") {
+              requestBody.reasoning = { effort: "none" };
+              requestBody.service_tier = "fast";
+            }
             if (apiConfig.supportsTemperature) {
               requestBody.temperature = config.temperature ?? (config.systemPrompt ? 0.3 : 0);
             }

@@ -1128,6 +1128,6 @@ test("preconfigured sessions adopt the model the server minted (session.created 
   // No echo (older servers, bare mocks): the caller's model stands.
   const bare = new OpenAIRealtimeStreaming();
   await connectPreconfigured(bare, makeFakeSocket(WS.CONNECTING));
-  assert.equal(bare.model, "gpt-4o-mini-transcribe");
+  assert.equal(bare.model, "gpt-live-transcribe");
   bare.cleanup();
 });

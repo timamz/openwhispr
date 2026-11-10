@@ -43,6 +43,11 @@ const settingsWith = (overrides) => ({ ...SETTINGS_DEFAULTS, ...overrides });
 const RESOLUTION_MATRIX = [
   ["default config (the #1624 repro) resolves to openai-realtime", {}, "openai-realtime"],
   [
+    "gpt-live-transcribe resolves to openai-realtime",
+    { settings: settingsWith({ cloudTranscriptionModel: "gpt-live-transcribe" }) },
+    "openai-realtime",
+  ],
+  [
     "gpt-4o-transcribe also resolves to openai-realtime",
     { settings: settingsWith({ cloudTranscriptionModel: "gpt-4o-transcribe" }) },
     "openai-realtime",

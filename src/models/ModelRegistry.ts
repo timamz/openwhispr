@@ -68,6 +68,7 @@ export interface TranscriptionModelDefinition {
   description: string;
   descriptionKey?: string;
   streaming?: boolean;
+  dictationOnly?: boolean;
 }
 
 export interface TranscriptionProviderData {
@@ -442,7 +443,10 @@ export function getStreamingTranscriptionProviders(): TranscriptionProviderData[
 // Streaming providers note recording can actually run (see
 // meetingTranscriptionRouting.MEETING_STREAMING_PROVIDER_IDS).
 export function getMeetingStreamingTranscriptionProviders(): TranscriptionProviderData[] {
-  return filterMeetingStreamingProviders(getStreamingTranscriptionProviders());
+  return filterMeetingStreamingProviders(getStreamingTranscriptionProviders()).map((provider) => ({
+    ...provider,
+    models: provider.models.filter((model) => !model.dictationOnly),
+  }));
 }
 
 export function getTranscriptionProvider(

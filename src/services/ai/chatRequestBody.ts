@@ -63,6 +63,11 @@ export function applyChatCompletionsParams(
   }
 
   applyThinkingSuppression(requestBody, model, provider, config, endpoint ?? undefined);
+
+  if (providerKey === "openai" && model === "gpt-6-luna") {
+    requestBody.reasoning_effort = "none";
+    requestBody.service_tier = "fast";
+  }
 }
 
 /** Finish reasons that mean the output hit the token cap, across providers. */

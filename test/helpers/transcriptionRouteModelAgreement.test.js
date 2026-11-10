@@ -30,6 +30,7 @@ test("every shipping registry model survives resolveByokModel", async () => {
     assert.ok(provider, `registry is missing provider ${providerId}`);
 
     for (const model of provider.models) {
+      if (model.dictationOnly) continue;
       assert.equal(
         resolveByokModel(providerId, model.id),
         model.id,
@@ -37,6 +38,11 @@ test("every shipping registry model survives resolveByokModel", async () => {
       );
     }
   }
+});
+
+test("live dictation model uses the batch model for file requests", async () => {
+  const { resolveByokModel } = await load();
+  assert.equal(resolveByokModel("openai", "gpt-live-transcribe"), "gpt-transcribe");
 });
 
 test("each provider's fallback default is a model that provider actually offers", async () => {

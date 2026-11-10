@@ -8407,7 +8407,7 @@ class IPCHandlers {
           } else {
             await streaming.connect({
               apiKey,
-              model: options.model || "gpt-4o-mini-transcribe",
+              model: options.model || "gpt-live-transcribe",
               // OpenAI rejects rates below 24kHz; the 16kHz capture is upsampled instead.
               captureRate: 16000,
               preconfigured: isCloud,

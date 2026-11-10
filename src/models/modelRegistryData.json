@@ -256,6 +256,13 @@
       "baseUrl": "https://api.openai.com/v1",
       "models": [
         {
+          "id": "gpt-live-transcribe",
+          "name": "GPT Live Transcribe",
+          "description": "Live transcription with low-latency previews",
+          "streaming": true,
+          "dictationOnly": true
+        },
+        {
           "id": "gpt-transcribe",
           "name": "GPT Transcribe",
           "description": "Newest, most accurate transcription",
@@ -426,6 +433,14 @@
       "id": "openai",
       "name": "OpenAI",
       "models": [
+        {
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna (Fast)",
+          "description": "Fast, low-cost cleanup and translation with reasoning off",
+          "tokenParam": "max_completion_tokens",
+          "supportsTemperature": false,
+          "supportsVision": true
+        },
         {
           "id": "gpt-6-astra",
           "name": "GPT-6 Astra",

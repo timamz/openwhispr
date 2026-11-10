@@ -1479,6 +1479,17 @@ async function startApp() {
       }
     });
 
+    globeKeyManager.on("modifier-chord", (hotkey) => {
+      if (hotkeyManager.isInListeningMode?.()) return;
+      if (hotkeyManager.slotHasHotkey("translation", hotkey)) {
+        windowManager.sendToggleTranslation();
+      } else if (hotkeyManager.slotHasHotkey("voiceAgent", hotkey)) {
+        windowManager.sendToggleVoiceAgent();
+      } else if (hotkeyManager.slotHasHotkey("dictation", hotkey)) {
+        windowManager.sendToggleDictation();
+      }
+    });
+
     // Right-side single modifier handling (e.g., RightOption as hotkey)
     let rightModDownTime = 0;
     let rightModIsRecording = false;

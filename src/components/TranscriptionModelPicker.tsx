@@ -511,7 +511,12 @@ export default function TranscriptionModelPicker({
     if (streamingOnly) return getMeetingStreamingTranscriptionProviders();
     const providers = getTranscriptionProviders();
     if (transcriptionContext !== "upload") return providers;
-    return providers.filter((provider) => !STREAMING_ONLY_PROVIDERS.has(provider.id));
+    return providers
+      .filter((provider) => !STREAMING_ONLY_PROVIDERS.has(provider.id))
+      .map((provider) => ({
+        ...provider,
+        models: provider.models.filter((model) => !model.dictationOnly),
+      }));
   }, [streamingOnly, transcriptionContext]);
   const cloudProviders = useMemo(
     () => filterByokProviderOptionsByPolicy(availableCloudProviders, "transcription", policyState),

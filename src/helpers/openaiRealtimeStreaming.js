@@ -82,7 +82,7 @@ class OpenAIRealtimeStreaming {
     this.vadThreshold = DEFAULT_VAD_THRESHOLD;
     this.speechStartedCount = 0;
     this._vadEventCount = 0;
-    this.model = "gpt-4o-mini-transcribe";
+    this.model = "gpt-live-transcribe";
     this.inputRate = SAMPLE_RATE;
     this.captureRate = SAMPLE_RATE;
     this.coldStartBuffer = [];
@@ -129,7 +129,7 @@ class OpenAIRealtimeStreaming {
     if (!this.bufferingAudio) this.beginConnecting();
 
     this.isConnecting = true;
-    this.model = model || "gpt-4o-mini-transcribe";
+    this.model = model || "gpt-live-transcribe";
     this.preconfigured = !!preconfigured;
     this.inputRate = inputRate || SAMPLE_RATE;
     this.captureRate = captureRate || this.inputRate;

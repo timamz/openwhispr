@@ -179,6 +179,8 @@ export const XAI_STT_LANGUAGES = new Set([
 export function resolveByokModel(provider: string, configuredModel?: string): string {
   const trimmed = (configuredModel || "").trim();
   if (provider === "custom") return trimmed || "whisper-1";
+  // This resolver is for recorded-file requests; the live model has no batch endpoint.
+  if (provider === "openai" && trimmed === "gpt-live-transcribe") return "gpt-transcribe";
   if (trimmed) {
     const matchesProvider =
       (provider === "groq" && trimmed.startsWith("whisper-large-v3")) ||

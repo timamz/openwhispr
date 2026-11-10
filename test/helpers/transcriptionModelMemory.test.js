@@ -96,9 +96,9 @@ test("per-provider transcription model memory", async (t) => {
     assert.equal(state().uploadCloudTranscriptionProvider, "custom");
   });
 
-  await t.test("a first switch to openai lands the registry's batch default", () => {
+  await t.test("a first dictation switch to openai lands the live default", () => {
     state().switchCloudTranscriptionProvider("dictation", "openai");
-    assert.equal(state().cloudTranscriptionModel, "gpt-transcribe");
+    assert.equal(state().cloudTranscriptionModel, "gpt-live-transcribe");
   });
 
   await t.test("an unknown context is a no-op, not a crash", () => {

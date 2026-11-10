@@ -121,7 +121,13 @@ function transcriptionProviderModels(
   const models =
     modelRegistryData.transcriptionProviders.find((provider) => provider.id === providerId)
       ?.models ?? [];
-  return context === "meeting" ? models.filter((model) => model.streaming) : models;
+  if (context === "meeting")
+    return models.filter(
+      (model) => model.streaming && !("dictationOnly" in model && model.dictationOnly)
+    );
+  if (context === "upload")
+    return models.filter((model) => !("dictationOnly" in model && model.dictationOnly));
+  return models;
 }
 
 function defaultTranscriptionModel(
@@ -274,6 +280,7 @@ const BOOLEAN_SETTINGS = new Set([
   "useDictationAgentVisionModel",
   "useDictationTranslation",
   "translationDisableThinking",
+  "translationCleanupEnabled",
   "preferBuiltInMic",
   "cloudBackupEnabled",
   "insightsSyncEnabled",
@@ -944,6 +951,7 @@ export interface SettingsState
   translationRemoteUrl: string;
   translationCustomApiKey: string;
   translationDisableThinking: boolean;
+  translationCleanupEnabled: boolean;
   useDictationTranslation: boolean;
   translationSourceLanguage: string;
   translationTargetLanguage: string;
@@ -1041,6 +1049,7 @@ export interface SettingsState
   setTranslationRemoteUrl: (value: string) => void;
   setTranslationCustomApiKey: (value: string) => void;
   setTranslationDisableThinking: (value: boolean) => void;
+  setTranslationCleanupEnabled: (value: boolean) => void;
   setUseDictationTranslation: (value: boolean) => void;
   setTranslationSourceLanguage: (value: string) => void;
   setTranslationTargetLanguage: (value: string) => void;
@@ -1480,7 +1489,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     "cloudTranscriptionProvider",
     DEFAULT_CLOUD_TRANSCRIPTION_PROVIDER
   ),
-  cloudTranscriptionModel: readString("cloudTranscriptionModel", "gpt-4o-mini-transcribe"),
+  cloudTranscriptionModel: readString("cloudTranscriptionModel", "gpt-live-transcribe"),
   cloudTranscriptionBaseUrl: readString(
     "cloudTranscriptionBaseUrl",
     API_ENDPOINTS.TRANSCRIPTION_BASE
@@ -1764,6 +1773,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   translationRemoteUrl: readString("translationRemoteUrl", ""),
   translationCustomApiKey: readString("translationCustomApiKey", ""),
   translationDisableThinking: readBoolean("translationDisableThinking", true),
+  translationCleanupEnabled: readBoolean("translationCleanupEnabled", true),
   useDictationTranslation: readBoolean("useDictationTranslation", false),
   translationSourceLanguage: readString("translationSourceLanguage", "auto"),
   translationTargetLanguage: readString("translationTargetLanguage", ""),
@@ -1844,6 +1854,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     "custom"
   ),
   setTranslationDisableThinking: createBooleanSetter("translationDisableThinking"),
+  setTranslationCleanupEnabled: createBooleanSetter("translationCleanupEnabled"),
   setUseDictationTranslation: createBooleanSetter("useDictationTranslation"),
   setTranslationSourceLanguage: createStringSetter("translationSourceLanguage"),
   setTranslationTargetLanguage: createStringSetter("translationTargetLanguage"),

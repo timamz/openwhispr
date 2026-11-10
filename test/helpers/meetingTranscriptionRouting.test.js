@@ -231,13 +231,15 @@ test("every thrown sentinel is translated and rendered by the mount", () => {
 
 // gpt-live-transcribe has no server VAD and only completes a turn when the client
 // commits, which dictation does on stop and a long-running meeting stream never
-// does. Until that guard exists, the desktop must not be able to route a meeting
-// onto it: no registry entry, and a stale selection falls back to the default.
+// does. Note Recording must filter it and a stale selection falls back.
 test("gpt-live-transcribe is never offered for Note Recording", async () => {
   const { resolveMeetingTranscriptionOptions } = await load();
-  // Mirrors getStreamingTranscriptionProviders(): the meeting BYOK picker.
+  // Mirrors getMeetingStreamingTranscriptionProviders(): the meeting BYOK picker.
   const registryStreamingProviders = modelRegistryData.transcriptionProviders
-    .map((provider) => ({ ...provider, models: provider.models.filter((m) => m.streaming) }))
+    .map((provider) => ({
+      ...provider,
+      models: provider.models.filter((m) => m.streaming && !m.dictationOnly),
+    }))
     .filter((provider) => provider.models.length > 0);
   for (const provider of registryStreamingProviders) {
     for (const model of provider.models) {

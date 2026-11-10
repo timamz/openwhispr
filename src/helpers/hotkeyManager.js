@@ -539,9 +539,11 @@ class HotkeyManager extends EventEmitter {
   getMacNativeListenerConfig(slotNames) {
     const mouseButtons = new Set();
     let suppressGlobeAction = false;
+    let commandOptionHotkey = false;
 
     for (const slotName of slotNames) {
       for (const hotkey of this.getSlotHotkeys(slotName)) {
+        if (hotkey === "Command+Alt") commandOptionHotkey = true;
         if (isMouseButtonHotkey(hotkey)) {
           mouseButtons.add(hotkey);
         } else if (isGlobeLikeHotkey(hotkey)) {
@@ -550,7 +552,11 @@ class HotkeyManager extends EventEmitter {
       }
     }
 
-    return { mouseButtons: [...mouseButtons], suppressGlobeAction };
+    return {
+      mouseButtons: [...mouseButtons],
+      suppressGlobeAction,
+      ...(commandOptionHotkey ? { commandOptionHotkey: true } : {}),
+    };
   }
 
   // Register one hotkey without mutating any slot. `accelerator` is null for
@@ -594,6 +600,10 @@ class HotkeyManager extends EventEmitter {
         debugLogger.log(
           `[HotkeyManager] Right-side modifier "${hotkey}" set - using native listener`
         );
+        return { success: true, hotkey, accelerator: null };
+      }
+
+      if (process.platform === "darwin" && hotkey === "Command+Alt") {
         return { success: true, hotkey, accelerator: null };
       }
 

@@ -3,6 +3,7 @@ const path = require("path");
 const EventEmitter = require("events");
 const fs = require("fs");
 const debugLogger = require("./debugLogger");
+const MacCommandOptionGesture = require("./macCommandOptionGesture");
 
 // Mach-O CPU type constants for architecture verification
 const ARCH_CPU_TYPE = {
@@ -32,15 +33,21 @@ class GlobeKeyManager extends EventEmitter {
     this._preferenceRecoveryBlocked = false;
     this.preferenceStatePath = preferenceStatePath;
     this.config = { mouseButtons: [], suppressGlobeAction: false };
+    this.commandOptionGesture = new MacCommandOptionGesture();
   }
 
   // Replaces the listener's whole state, so every call has to pass all of it.
-  setConfiguration({ mouseButtons = [], suppressGlobeAction = false } = {}) {
+  setConfiguration({
+    mouseButtons = [],
+    suppressGlobeAction = false,
+    commandOptionHotkey = false,
+  } = {}) {
     const next = {
       mouseButtons: [
         ...new Set(mouseButtons.filter((button) => /^MouseButton[45]$/i.test(button))),
       ].sort(),
       suppressGlobeAction: Boolean(suppressGlobeAction),
+      ...(commandOptionHotkey ? { commandOptionHotkey: true } : {}),
     };
 
     if (JSON.stringify(next) === JSON.stringify(this.config)) {
@@ -48,6 +55,7 @@ class GlobeKeyManager extends EventEmitter {
     }
 
     this.config = next;
+    this.commandOptionGesture.reset();
 
     if (!this.process) {
       return;
@@ -262,13 +270,27 @@ class GlobeKeyManager extends EventEmitter {
     }, RESTART_RESET_MS);
 
     child.stdout.setEncoding("utf8");
+    let stdoutBuffer = "";
     child.stdout.on("data", (chunk) => {
-      chunk
-        .split(/\r?\n/)
+      const lines = (stdoutBuffer + chunk).split(/\r?\n/);
+      stdoutBuffer = lines.pop();
+      lines
         .map((line) => line.trim())
         .filter(Boolean)
         .forEach((line) => {
-          if (line === "FN_DOWN") {
+          if (line === "REGULAR_KEY_DOWN") {
+            if (this.config.commandOptionHotkey) this.commandOptionGesture.keyDown();
+          } else if (line.startsWith("MODIFIER_FLAGS:")) {
+            if (!this.config.commandOptionHotkey) return;
+            const [, flags, keyCode] = line.split(":");
+            const trigger = this.commandOptionGesture.flagsChanged(Number(flags), Number(keyCode));
+            if (trigger === "Command+Alt") {
+              this.emit("modifier-chord", trigger);
+            } else if (trigger) {
+              this.emit("right-modifier-down", trigger);
+              this.emit("right-modifier-up", trigger);
+            }
+          } else if (line === "FN_DOWN") {
             this.emit("globe-down");
           } else if (line === "FN_UP") {
             this.emit("globe-up");
@@ -276,11 +298,15 @@ class GlobeKeyManager extends EventEmitter {
             this.emit("globe-interrupted");
           } else if (line.startsWith("RIGHT_MOD_DOWN:")) {
             const modifier = line.replace("RIGHT_MOD_DOWN:", "").trim();
+            if (this.config.commandOptionHotkey && /^(RightOption|RightCommand)$/.test(modifier))
+              return;
             if (modifier) {
               this.emit("right-modifier-down", modifier);
             }
           } else if (line.startsWith("RIGHT_MOD_UP:")) {
             const modifier = line.replace("RIGHT_MOD_UP:", "").trim();
+            if (this.config.commandOptionHotkey && /^(RightOption|RightCommand)$/.test(modifier))
+              return;
             if (modifier) {
               this.emit("right-modifier-up", modifier);
             }

@@ -308,6 +308,11 @@ guard let monitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, h
     }
 
     let currentModifiers = flags.intersection(modifierMask)
+    let mask = (flags.contains(.option) ? 1 : 0)
+        | (flags.contains(.command) ? 2 : 0)
+        | (flags.contains(.control) ? 4 : 0)
+        | (flags.contains(.shift) ? 8 : 0)
+    emit("MODIFIER_FLAGS:\(mask):\(event.keyCode)")
     if currentModifiers != lastModifierFlags {
         let released = lastModifierFlags.subtracting(currentModifiers)
         for (flag, name) in releases {
@@ -325,7 +330,10 @@ guard let monitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, h
 
 // Detect another key pressed while Fn is held (e.g. Fn+Arrow → Home) so the
 // JS side can cancel an in-progress bare-Fn push-to-talk instead of transcribing noise.
-let keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { _ in
+let keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { event in
+    if !event.modifierFlags.intersection([.command, .option]).isEmpty {
+        emit("REGULAR_KEY_DOWN")
+    }
     if fnIsDown && !fnInterrupted {
         fnInterrupted = true
         emit("FN_INTERRUPTED")

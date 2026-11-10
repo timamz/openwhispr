@@ -267,7 +267,7 @@ function resolveReasoningRoute(
     return {
       kind: "translation",
       model: translation.model,
-      cleanupReachable,
+      cleanupReachable: cleanupReachable && settings.translationCleanupEnabled !== false,
       cleanupConfig,
       config: {
         ...translation.config,
