@@ -663,15 +663,18 @@ export function validateHotkey(
   const modifierCount = parts.filter((part) => normalizeModifier(part, platform) !== null).length;
   const hasBaseKey = parts.length > modifierCount;
 
-  // Windows and Linux route a modifier-only chord to a native low-level listener;
-  // macOS has no equivalent — the Globe listener reports Fn, right-side modifiers
-  // and mouse buttons, nothing else — and Electron cannot register an accelerator
-  // without a key, so the chord would be accepted here and then fail to bind.
-  if (!hasBaseKey && modifierCount >= 2 && platform === "darwin") {
+  // The macOS native listener supports Command+Option; other modifier-only
+  // chords cannot be registered through Electron.
+  if (
+    !hasBaseKey &&
+    modifierCount >= 2 &&
+    platform === "darwin" &&
+    normalizeHotkey(hotkey, platform) !== "Command+Alt"
+  ) {
     return {
       valid: false,
       error:
-        "Modifier-only shortcuts are not supported on macOS. Use a right-side modifier on its own (e.g. RightOption), or add a regular key.",
+        "On macOS, use Command+Option, a single right-side modifier (e.g. RightOption), or add a regular key.",
       errorCode: "MODIFIER_ONLY_UNSUPPORTED",
     };
   }

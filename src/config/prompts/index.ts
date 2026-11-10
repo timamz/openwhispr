@@ -27,7 +27,10 @@ export interface ResolvePromptOptions {
 export function resolvePrompt(kind: PromptKind, opts: ResolvePromptOptions): string {
   const custom = opts.promptTemplate ?? useSettingsStore.getState().customPrompts[kind];
   const template = custom || getDefaultPromptText(kind, opts.uiLanguage);
-  return applySubstitutions(template, opts);
+  // Let a custom cleanup prompt define its own output language instead of
+  // appending an instruction based on the transcription input language.
+  const language = kind === "cleanup" && custom ? undefined : opts.language;
+  return applySubstitutions(template, { ...opts, language });
 }
 
 export function getDefaultPromptText(kind: PromptKind, uiLanguage?: string): string {

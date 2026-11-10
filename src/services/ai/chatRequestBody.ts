@@ -88,6 +88,11 @@ export function applyChatCompletionsParams(
   if (!suppressed && !effort && familyEffort?.defaultValue) {
     requestBody.reasoning_effort ??= familyEffort.defaultValue;
   }
+
+  if (providerKey === "openai" && model === "gpt-6-luna") {
+    requestBody.reasoning_effort = "none";
+    requestBody.service_tier = "fast";
+  }
 }
 
 /**

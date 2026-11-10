@@ -605,6 +605,7 @@ const BOOLEAN_SETTINGS = new Set([
   "useDictationAgentVisionModel",
   "useDictationTranslation",
   "translationDisableThinking",
+  "translationCleanupEnabled",
   "preferBuiltInMic",
   "cloudBackupEnabled",
   "insightsSyncEnabled",
@@ -1399,6 +1400,7 @@ export interface SettingsState
   translationCustomApiKey: string;
   translationDisableThinking: boolean;
   translationReasoningEffort: string;
+  translationCleanupEnabled: boolean;
   useDictationTranslation: boolean;
   translationSourceLanguage: string;
   translationTargetLanguage: string;
@@ -1514,6 +1516,7 @@ export interface SettingsState
   setTranslationRemoteUrl: (value: string) => void;
   setTranslationCustomApiKey: (value: string) => void;
   setTranslationDisableThinking: (value: boolean) => void;
+  setTranslationCleanupEnabled: (value: boolean) => void;
   setUseDictationTranslation: (value: boolean) => void;
   setTranslationSourceLanguage: (value: string) => void;
   setTranslationTargetLanguage: (value: string) => void;
@@ -2018,7 +2021,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     "cloudTranscriptionProvider",
     DEFAULT_CLOUD_TRANSCRIPTION_PROVIDER
   ),
-  cloudTranscriptionModel: readString("cloudTranscriptionModel", "gpt-4o-mini-transcribe"),
+  cloudTranscriptionModel: readString("cloudTranscriptionModel", "gpt-live-transcribe"),
   cloudTranscriptionBaseUrl: readString(
     "cloudTranscriptionBaseUrl",
     API_ENDPOINTS.TRANSCRIPTION_BASE
@@ -2304,6 +2307,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   translationCustomApiKey: readString("translationCustomApiKey", ""),
   translationDisableThinking: readBoolean("translationDisableThinking", true),
   translationReasoningEffort: readString("translationReasoningEffort", ""),
+  translationCleanupEnabled: readBoolean("translationCleanupEnabled", true),
   useDictationTranslation: readBoolean("useDictationTranslation", false),
   translationSourceLanguage: readString("translationSourceLanguage", "auto"),
   translationTargetLanguage: readString("translationTargetLanguage", ""),
@@ -2392,6 +2396,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   setTranslationRemoteUrl: createStringSetter("translationRemoteUrl"),
   setTranslationCustomApiKey: createSecretSetter("translationCustomApiKey", "translationCustom"),
   setTranslationDisableThinking: createBooleanSetter("translationDisableThinking"),
+  setTranslationCleanupEnabled: createBooleanSetter("translationCleanupEnabled"),
   setUseDictationTranslation: createBooleanSetter("useDictationTranslation"),
   setTranslationSourceLanguage: createStringSetter("translationSourceLanguage"),
   setTranslationTargetLanguage: createStringSetter("translationTargetLanguage"),

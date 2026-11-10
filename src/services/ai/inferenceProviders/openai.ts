@@ -322,6 +322,10 @@ export const openaiProvider: InferenceProvider = {
             }
             const effort = responsesReasoningEffort(model, resolvedProvider, config, openAiBase);
             if (effort) requestBody.reasoning = { effort };
+            if (!isCustomEndpoint && model === "gpt-6-luna") {
+              requestBody.reasoning = { effort: "none" };
+              requestBody.service_tier = "fast";
+            }
           } else {
             requestBody.messages = buildMessages(type);
             applyChatCompletionsParams(requestBody, {

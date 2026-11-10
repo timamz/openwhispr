@@ -117,6 +117,30 @@ afterEach(() => {
   setPlatform(originalPlatform);
 });
 
+test("Command+Option suppresses the bare Option event across split stdout chunks", () => {
+  const { GlobeKeyManager, spawnCalls } = loadManager();
+  const manager = new GlobeKeyManager();
+  manager.setConfiguration({ commandOptionHotkey: true });
+  const events = [];
+  manager.on("right-modifier-down", (key) => events.push(key));
+  manager.on("modifier-chord", (key) => events.push(key));
+  manager.start();
+  const stdout = spawnCalls[0].child.stdout;
+  stdout.emit("data", "RIGHT_MOD_DOWN:RightOption\nMODIFIER_FLA");
+  stdout.emit(
+    "data",
+    "GS:1:61\nMODIFIER_FLAGS:3:55\nRIGHT_MOD_UP:RightOption\nMODIFIER_FLAGS:2:61\n"
+  );
+  stdout.emit("data", "MODIFIER_FLAGS:0:55\n");
+  assert.deepEqual(events, ["Command+Alt"]);
+  stdout.emit(
+    "data",
+    "RIGHT_MOD_DOWN:RightOption\nMODIFIER_FLAGS:1:61\nRIGHT_MOD_UP:RightOption\nMODIFIER_FLAGS:0:61\n"
+  );
+  assert.deepEqual(events, ["Command+Alt", "RightOption"]);
+  manager.stop();
+});
+
 test("spawn args carry the state path and omit suppression by default", () => {
   const { GlobeKeyManager, spawnCalls } = loadManager();
   const manager = new GlobeKeyManager({ preferenceStatePath: "/tmp/state.json" });

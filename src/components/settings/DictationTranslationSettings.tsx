@@ -20,6 +20,8 @@ export default function DictationTranslationSettings() {
   const { t } = useTranslation();
   const useDictationTranslation = useSettingsStore((s) => s.useDictationTranslation);
   const setUseDictationTranslation = useSettingsStore((s) => s.setUseDictationTranslation);
+  const translationCleanupEnabled = useSettingsStore((s) => s.translationCleanupEnabled);
+  const setTranslationCleanupEnabled = useSettingsStore((s) => s.setTranslationCleanupEnabled);
   const translationSourceLanguage = useSettingsStore((s) => s.translationSourceLanguage);
   const setTranslationSourceLanguage = useSettingsStore((s) => s.setTranslationSourceLanguage);
   const translationTargetLanguage = useSettingsStore((s) => s.translationTargetLanguage);
@@ -68,6 +70,20 @@ export default function DictationTranslationSettings() {
       {useDictationTranslation && (
         <>
           <SettingsPanel>
+            <SettingsPanelRow>
+              <SettingsRow
+                label={t("dictationTranslation.cleanupFirst", "Run cleanup prompt first")}
+                description={t(
+                  "dictationTranslation.cleanupFirstDescription",
+                  "Turn off when this shortcut's prompt already handles cleanup."
+                )}
+              >
+                <Toggle
+                  checked={translationCleanupEnabled}
+                  onChange={setTranslationCleanupEnabled}
+                />
+              </SettingsRow>
+            </SettingsPanelRow>
             <SettingsPanelRow>
               <SettingsRow
                 label={t("dictationTranslation.sourceLanguage")}

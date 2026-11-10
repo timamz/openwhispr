@@ -4,6 +4,10 @@
 
 <h1 align="center">OpenWhispr</h1>
 
+> **Personal macOS dictation build:** Right Option for English cleanup and
+> Command + Option for Russian cleanup, with OpenAI live transcription.
+> See [setup, prompts, and build instructions](PERSONAL_SETUP.md).
+
 <p align="center">
   <a href="https://github.com/OpenWhispr/openwhispr/blob/main/LICENSE"><img src="https://img.shields.io/github/license/OpenWhispr/openwhispr?style=flat" alt="License" /></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat" alt="Platform" />

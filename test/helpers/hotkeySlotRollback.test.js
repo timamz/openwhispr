@@ -33,6 +33,20 @@ const noop = () => {};
 
 test.beforeEach(() => registered.clear());
 
+test("macOS Command+Option registers with the native listener instead of Electron", async () => {
+  const originalPlatform = process.platform;
+  Object.defineProperty(process, "platform", { value: "darwin", configurable: true });
+  try {
+    const mgr = new HotkeyManager();
+    const result = await mgr.registerSlot("translation", "Command+Alt", noop, { atomic: true });
+    assert.equal(result.success, true);
+    assert.equal(registered.size, 0);
+    assert.equal(mgr.getMacNativeListenerConfig(["translation"]).commandOptionHotkey, true);
+  } finally {
+    Object.defineProperty(process, "platform", { value: originalPlatform, configurable: true });
+  }
+});
+
 test("atomic registerSlot failure keeps the slot's previous working hotkeys", async () => {
   const mgr = new HotkeyManager();
 
