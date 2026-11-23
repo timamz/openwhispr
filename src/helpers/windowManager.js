@@ -50,6 +50,7 @@ class WindowManager {
     this.controlPanelWindow = null;
     this._resizeMaskTokenCounter = 0;
     this._controlPanelVisibilityTimer = null;
+    this._controlPanelAwaitingInitialShow = false;
     this._onboardingRestoreBounds = null;
     this._onboardingWindowMode = null;
     this._onboardingWindowState = null;
@@ -1269,6 +1270,8 @@ class WindowManager {
 
   async createControlPanelWindow() {
     if (this.controlPanelWindow && !this.controlPanelWindow.isDestroyed()) {
+      this._controlPanelAwaitingInitialShow = false;
+      this._clearControlPanelVisibilityTimer();
       if (this.controlPanelWindow.isMinimized()) {
         this.controlPanelWindow.restore();
       }
@@ -1281,6 +1284,7 @@ class WindowManager {
     }
 
     this.controlPanelWindow = new BrowserWindow(CONTROL_PANEL_CONFIG);
+    this._controlPanelAwaitingInitialShow = true;
     this._onboardingRestoreBounds = null;
     this._onboardingWindowMode = null;
     this._onboardingWindowState = null;
@@ -1333,6 +1337,7 @@ class WindowManager {
     });
 
     this.controlPanelWindow.on("closed", () => {
+      this._controlPanelAwaitingInitialShow = false;
       this._clearControlPanelVisibilityTimer();
       this.endOnboardingDemo();
       this.controlPanelWindow = null;
@@ -1385,6 +1390,8 @@ class WindowManager {
     });
 
     this.controlPanelWindow.on("show", () => {
+      this._controlPanelAwaitingInitialShow = false;
+      this._clearControlPanelVisibilityTimer();
       if (this.controlPanelWindow.webContents.isCrashed()) {
         debugLogger.error("Control panel crashed, reloading on show", undefined, "window");
         this.loadControlPanel();
@@ -1646,6 +1653,12 @@ class WindowManager {
     // Cancel the backstop either way: once the window has been shown on purpose,
     // a later timer firing could pull it back out of the tray.
     this._clearControlPanelVisibilityTimer();
+    // Only reveal a newly created control panel waiting for its initial paint.
+    // Later setOnboardingWindowMode calls (e.g. auth session refetches on
+    // network reconnect) or hidden-window reloads must not pull a tray-hidden
+    // panel back onto screen or steal focus.
+    if (!this._controlPanelAwaitingInitialShow) return;
+    this._controlPanelAwaitingInitialShow = false;
     if (win.isVisible()) return;
     win.show();
     win.focus();
@@ -1709,7 +1722,11 @@ class WindowManager {
         win.setFullScreenable(state.fullscreenable);
         if (state.minimumSize) win.setMinimumSize(...state.minimumSize);
       }
-      if (process.platform === "darwin" && typeof win.setWindowButtonVisibility === "function") {
+      if (
+        (state || this._onboardingWindowMode !== null || this._controlPanelAwaitingInitialShow) &&
+        process.platform === "darwin" &&
+        typeof win.setWindowButtonVisibility === "function"
+      ) {
         win.setWindowButtonVisibility(true);
       }
       this._onboardingRestoreBounds = null;
@@ -1763,9 +1780,10 @@ class WindowManager {
       return;
     }
 
-    // An explicit hide is authoritative: the visibility backstop exists to
-    // rescue a window that never got shown, and letting it fire now would
-    // pull the panel (and the Dock icon) back out of the tray.
+    // An explicit hide is authoritative: neither the visibility backstop nor a
+    // late or re-fired setOnboardingWindowMode call may pull the panel (and the
+    // Dock icon) back out of the tray.
+    this._controlPanelAwaitingInitialShow = false;
     this._clearControlPanelVisibilityTimer();
     // A demo left running when the panel hides would keep swallowing normal
     // dictations (paste suppressed, transcripts rerouted to the demo session).
