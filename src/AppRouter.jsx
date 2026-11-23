@@ -214,17 +214,23 @@ function MainApp() {
     requireSignIn,
   ]);
 
+  const hasFastPathRestoredRef = useRef(false);
+
   useEffect(() => {
-    if (!isControlPanel || !authLoaded) return;
+    if (!isControlPanel || !authLoaded || hasFastPathRestoredRef.current) return;
     // Fast path: a user who already finished onboarding can never enter the
     // compact flow only when their session or guest choice is still valid.
     // Signed-out account users fall through so reauthentication can select the
     // compact window without first flashing restored control-panel dimensions.
+    // Run at most once per mount so background session refetches (e.g. online
+    // or visibilitychange events) do not re-trigger window restoration while
+    // the control panel is hidden in the tray.
     const completed = localStorage.getItem("onboardingCompleted") === "true";
     const authSkipped =
       localStorage.getItem("authenticationSkipped") === "true" ||
       localStorage.getItem("skipAuth") === "true";
     if (completed && !isOnboardingInProgress() && (isSignedIn || authSkipped)) {
+      hasFastPathRestoredRef.current = true;
       void window.electronAPI?.setOnboardingWindowMode?.("restore");
     }
   }, [authLoaded, isControlPanel, isSignedIn]);
@@ -239,6 +245,7 @@ function MainApp() {
 
   useEffect(() => {
     if (!settledControlPanelWindowMode) return;
+    hasFastPathRestoredRef.current = true;
     // The main process waits for this renderer decision before showing the
     // control panel, preventing a fresh install from flashing at 1200×800
     // before its route-appropriate window mode is applied.
