@@ -151,7 +151,12 @@ Module._load = function loadWindowManagerWithStubs(request, parent, isMain) {
     };
   }
   if (request === "./debugLogger")
-    return { warn: () => undefined, debug: () => undefined, log: () => undefined, error: () => undefined };
+    return {
+      warn: () => undefined,
+      debug: () => undefined,
+      log: () => undefined,
+      error: () => undefined,
+    };
   if (request === "./hotkeyManager") {
     const FakeHotkeyManager = class {
       unregisterAll() {}

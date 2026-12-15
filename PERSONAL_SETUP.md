@@ -1,7 +1,9 @@
 # English and Russian dictation on macOS
 
 This fork uses OpenAI live transcription and separate cleanup prompts for English
-and Russian output. The desktop package version is 1.10.2.
+and Russian output. It tracks upstream OpenWhispr (rebased onto 1.12.7) and runs
+as a normal signed macOS app, with a notch-style recording indicator in place of
+the floating dictation pill.
 
 | Shortcut         | Output                                                                   |
 | ---------------- | ------------------------------------------------------------------------ |
@@ -12,21 +14,68 @@ Tap and release the shortcut to start dictation. Tap and release it again to sto
 The Command + Option gesture accepts either key order and fires after both keys
 are released. Typing another key during the gesture cancels it.
 
-## Run from source
+## Build and install the app
 
 Use macOS with Node.js 24 or later, npm, and Xcode Command Line Tools for the Swift
-keyboard listener.
+helpers.
 
 ```sh
 git clone --branch codex/personal-dictation https://github.com/timamz/openwhispr.git
 cd openwhispr
 npm ci
-npm run dev
+scripts/personal/build-mac-app.sh
 ```
 
-The development command runs the renderer and Electron together. Its lifecycle
-scripts compile the native helpers and download the supporting assets. Grant
-Microphone and Accessibility access to the running app in macOS System Settings.
+The script compiles the native helpers, downloads the bundled assets, builds the
+app with `electron-builder.personal.json`, and installs it as
+`/Applications/OpenWhispr.app` (bundle id `com.timamz.openwhispr.personal`). Pass
+`--no-install` to stop at `~/Library/Caches/OpenWhispr-personal-build/mac-arm64/OpenWhispr.app`
+(built outside iCloud Drive, whose Finder metadata breaks code signing). Open it like any other
+app; turn on **Launch at login** in its settings if you want it always running.
+
+It signs with the first Apple Development or Developer ID identity in your login
+keychain, so Microphone and Accessibility permissions survive rebuilds. Without
+one it signs ad hoc and macOS asks again after every rebuild. A personal build
+never updates itself: an upstream release would replace the fork. Rebuild to
+update.
+
+`npm run dev` still runs the app from source with its separate development
+profile.
+
+## Move a development profile into the app
+
+Development runs keep their data in `~/Library/Application Support/OpenWhispr-development`
+and their renderer settings under the Vite origin. To start the installed app with
+the same settings, prompts, history and API keys, quit every OpenWhispr instance
+and run once:
+
+```sh
+./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron scripts/personal/migrate-dev-profile.js
+```
+
+It copies the profile to `~/Library/Application Support/OpenWhispr` (renaming
+`transcriptions-dev.db`), moves the localStorage settings to the packaged app's
+`file://` origin, and copies the note search index. The development profile is
+left as it was. An existing app profile is only replaced with `--force`, after a
+backup. On first launch macOS asks to let OpenWhispr read its keychain item;
+choose **Always Allow**.
+
+## Recording island
+
+While you dictate, a black island grows out of the MacBook notch: a pulsing red
+dot and the elapsed time on the left, the live microphone waveform on the right.
+It shows a spinner while the text is processed, then folds back into the notch.
+On a display without a notch it hangs from the top edge of the screen. It appears
+on the display under the pointer and never takes focus or clicks.
+
+The floating pill stays hidden, idle or recording, and surfaces only for a toast
+or an error. Turn the island off in **Settings / General / Floating Icon /
+Dynamic Island while recording** to get the pill back. With **Show transcription
+preview** enabled, the live text appears inside the island.
+
+`resources/macos-notch-info.swift` reports each screen's notch size from
+`NSScreen.safeAreaInsets` and the auxiliary top areas, so the island matches the
+camera housing exactly.
 
 ## Configure dictation
 
@@ -66,15 +115,15 @@ The English and Russian prompts treat questions and commands as dictated text.
 
 ## Saved settings and recovery
 
-Development runs use `~/Library/Application Support/OpenWhispr-development`.
-The renderer settings and prompt text live in `Local Storage/leveldb`; the app
-also loads a `.env` from that development data directory. Production-channel
-builds use their own Electron user-data directory.
+The installed app uses `~/Library/Application Support/OpenWhispr`; development
+runs use `~/Library/Application Support/OpenWhispr-development`. The renderer
+settings and prompt text live in `Local Storage/leveldb`; the app also loads a
+`.env` from its data directory.
 
-To restore an existing development profile, quit the app, restore its complete
-user-data directory from your backup, and start it from the fork. On a fresh
+To restore a profile, quit the app, restore its complete user-data directory from
+your backup, and start the app again. On a fresh
 profile, enter your API key in the app and apply the settings above. Check macOS
-permissions again after moving the app or Electron installation.
+permissions again after moving the app.
 
 ## Verification
 

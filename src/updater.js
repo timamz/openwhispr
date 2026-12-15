@@ -1,9 +1,14 @@
 const { autoUpdater } = require("electron-updater");
 const UpdateHttpExecutor = require("./helpers/updateHttpExecutor");
 
+const { personalBuild } = require("../package.json");
+
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
-// installs are updated by the package manager instead.
-const isUpdaterSupported = process.platform !== "linux" || Boolean(process.env.APPIMAGE);
+// installs are updated by the package manager instead. A personal fork build
+// (electron-builder.personal.json) is rebuilt from source: an upstream release
+// would silently replace the fork, so it never updates itself.
+const isUpdaterSupported =
+  personalBuild !== true && (process.platform !== "linux" || Boolean(process.env.APPIMAGE));
 
 class UpdateManager {
   constructor({ getPolicy = null } = {}) {
@@ -55,7 +60,7 @@ class UpdateManager {
   }
 
   setupAutoUpdater() {
-    if (process.env.NODE_ENV === "development") {
+    if (process.env.NODE_ENV === "development" || !isUpdaterSupported) {
       return;
     }
 

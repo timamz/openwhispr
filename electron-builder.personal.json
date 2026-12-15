@@ -1,0 +1,14 @@
+{
+  "extends": "./electron-builder.json",
+  "appId": "com.timamz.openwhispr.personal",
+  "afterPack": "scripts/personal/afterPack.js",
+  "extraMetadata": {
+    "windowsTrayIdentity": true,
+    "personalBuild": true
+  },
+  "publish": null,
+  "mac": {
+    "target": ["dir"],
+    "notarize": false
+  }
+}
