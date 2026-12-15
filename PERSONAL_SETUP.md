@@ -53,8 +53,9 @@ and run once:
 ./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron scripts/personal/migrate-dev-profile.js
 ```
 
-It copies the profile to `~/Library/Application Support/OpenWhispr` (renaming
-`transcriptions-dev.db`), moves the localStorage settings to the packaged app's
+It copies the profile to `~/Library/Application Support/open-whispr`, the folder
+the packaged app reads (Electron names it after `package.json`), renames
+`transcriptions-dev.db`, moves the localStorage settings to the packaged app's
 `file://` origin, and copies the note search index. The development profile is
 left as it was. An existing app profile is only replaced with `--force`, after a
 backup. On first launch macOS asks to let OpenWhispr read its keychain item;
@@ -115,7 +116,7 @@ The English and Russian prompts treat questions and commands as dictated text.
 
 ## Saved settings and recovery
 
-The installed app uses `~/Library/Application Support/OpenWhispr`; development
+The installed app uses `~/Library/Application Support/open-whispr`; development
 runs use `~/Library/Application Support/OpenWhispr-development`. The renderer
 settings and prompt text live in `Local Storage/leveldb`; the app also loads a
 `.env` from its data directory.

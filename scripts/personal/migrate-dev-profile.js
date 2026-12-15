@@ -6,10 +6,10 @@
 //
 // Quit every OpenWhispr instance first. The development profile is only read,
 // never changed. An existing packaged profile is kept unless --force is given,
-// in which case it is renamed to OpenWhispr.backup-<timestamp> first.
+// in which case it is renamed to open-whispr.backup-<timestamp> first.
 //
 // What moves:
-// - ~/Library/Application Support/OpenWhispr-development -> .../OpenWhispr,
+// - ~/Library/Application Support/OpenWhispr-development -> .../open-whispr,
 //   without Chromium caches; transcriptions-dev.db becomes transcriptions.db.
 // - Renderer settings: development runs keep localStorage under the Vite origin
 //   (http://localhost:5183); the packaged app reads it under file://.
@@ -25,7 +25,10 @@ const { DEV_SERVER_URL } = require("../../src/helpers/devServerManager");
 const force = process.argv.includes("--force");
 const appData = app.getPath("appData");
 const SOURCE = path.join(appData, "OpenWhispr-development");
-const TARGET = path.join(appData, "OpenWhispr");
+// The packaged app's profile is named after package.json (Electron's app name),
+// not electron-builder's productName.
+const packageJson = require("../../package.json");
+const TARGET = path.join(appData, packageJson.productName || packageJson.name);
 const CACHE_ROOT = path.join(os.homedir(), ".cache", "openwhispr");
 
 const SKIPPED = new Set([
