@@ -2265,7 +2265,11 @@ class IPCHandlers {
         this.parakeetManager.refreshHotwordsSoon();
 
         // Show the overlay so the toast is visible (it may have been hidden after dictation)
-        this.windowManager.showDictationPanel({ reposition: true, useLastTarget: true });
+        this.windowManager.showDictationPanel({
+          reposition: true,
+          useLastTarget: true,
+          reveal: true,
+        });
         broadcastToWindows("corrections-learned", corrections);
         debugLogger.debug("[AutoLearn] Saved corrections", { corrections });
       }
@@ -3227,7 +3231,11 @@ class IPCHandlers {
     });
 
     ipcMain.handle("show-dictation-panel", () => {
-      this.windowManager.showDictationPanel({ reposition: true });
+      this.windowManager.showDictationPanel({ reposition: true, reveal: true });
+    });
+
+    ipcMain.on("recording-island-level", (_event, level) => {
+      this.windowManager.recordingIsland?.setLevel(level);
     });
 
     ipcMain.handle("open-settings-section", async (_event, section) => {

@@ -32,6 +32,7 @@ const PERSISTED_KEYS = [
   "MEETING_KEY",
   "ACTIVATION_MODE",
   "FLOATING_ICON_AUTO_HIDE",
+  "RECORDING_ISLAND_ENABLED",
   "PANEL_START_POSITION",
   "START_MINIMIZED",
   "UI_LANGUAGE",
@@ -520,6 +521,17 @@ class EnvironmentManager {
 
   saveFloatingIconAutoHide(enabled) {
     const result = this._saveKey("FLOATING_ICON_AUTO_HIDE", String(enabled === true));
+    this.saveAllKeysToEnvFile().catch(() => {});
+    return result;
+  }
+
+  // Personal fork: on unless the user turns it off.
+  getRecordingIslandEnabled() {
+    return this._getKey("RECORDING_ISLAND_ENABLED") !== "false";
+  }
+
+  saveRecordingIslandEnabled(enabled) {
+    const result = this._saveKey("RECORDING_ISLAND_ENABLED", String(enabled !== false));
     this.saveAllKeysToEnvFile().catch(() => {});
     return result;
   }

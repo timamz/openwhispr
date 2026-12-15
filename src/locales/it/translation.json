@@ -2090,6 +2090,8 @@
       "floatingIcon": {
         "autoHide": "Nascondi automaticamente quando inattivo",
         "autoHideDescription": "Mantieni l'icona nascosta finché non inizi a dettare",
+        "recordingIsland": "Dynamic Island while recording",
+        "recordingIslandDescription": "Show recording in a notch-style island at the top of the screen instead of the floating icon. The icon stays hidden unless there is something to read.",
         "description": "Controlla quando l'icona di dettatura è visibile sullo schermo",
         "title": "Icona flottante",
         "startPosition": "Posizione iniziale",

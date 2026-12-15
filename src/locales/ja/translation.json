@@ -2090,6 +2090,8 @@
       "floatingIcon": {
         "autoHide": "使用していないときに自動で非表示",
         "autoHideDescription": "ディクテーション開始までアイコンを非表示にする",
+        "recordingIsland": "Dynamic Island while recording",
+        "recordingIslandDescription": "Show recording in a notch-style island at the top of the screen instead of the floating icon. The icon stays hidden unless there is something to read.",
         "description": "画面上のディクテーションアイコンの表示を制御",
         "title": "フローティングアイコン",
         "startPosition": "開始位置",

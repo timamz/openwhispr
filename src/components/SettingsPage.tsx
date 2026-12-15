@@ -1008,6 +1008,8 @@ export default function SettingsPage({
 
   // The Settings-wide Linux denial listener must work before Hotkeys is visited.
   const setActivationMode = useSettingsStore((s) => s.setActivationMode);
+  const recordingIslandEnabled = useSettingsStore((s) => s.recordingIslandEnabled);
+  const setRecordingIslandEnabled = useSettingsStore((s) => s.setRecordingIslandEnabled);
   const meetingDetectionIgnoredApps = useSettingsStore(
     (state) => state.meetingDetectionIgnoredApps
   );
@@ -2445,6 +2447,22 @@ export default function SettingsPage({
                     />
                   </SettingsRow>
                 </SettingsPanelRow>
+                {platform === "darwin" && (
+                  <SettingsPanelRow>
+                    <SettingsRow
+                      label={t("settingsPage.general.floatingIcon.recordingIsland")}
+                      description={t(
+                        "settingsPage.general.floatingIcon.recordingIslandDescription"
+                      )}
+                    >
+                      <Toggle
+                        ariaLabel={t("settingsPage.general.floatingIcon.recordingIsland")}
+                        checked={recordingIslandEnabled}
+                        onChange={setRecordingIslandEnabled}
+                      />
+                    </SettingsRow>
+                  </SettingsPanelRow>
+                )}
                 <SettingsPanelRow>
                   <SettingsRow
                     label={t("settingsPage.general.floatingIcon.startPosition")}

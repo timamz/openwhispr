@@ -613,6 +613,7 @@ const BOOLEAN_SETTINGS = new Set([
   "audioCuesEnabled",
   "pauseMediaOnDictation",
   "floatingIconAutoHide",
+  "recordingIslandEnabled",
   "startMinimized",
   "meetingProcessDetection",
   "speakerDiarizationEnabled",
@@ -1305,6 +1306,7 @@ export interface SettingsState
   audioCuesEnabled: boolean;
   pauseMediaOnDictation: boolean;
   floatingIconAutoHide: boolean;
+  recordingIslandEnabled: boolean;
   startMinimized: boolean;
   gcalAccounts: CalendarAccount[];
   gcalConnected: boolean;
@@ -1663,6 +1665,7 @@ export interface SettingsState
   setAudioCuesEnabled: (value: boolean) => void;
   setPauseMediaOnDictation: (value: boolean) => void;
   setFloatingIconAutoHide: (enabled: boolean) => void;
+  setRecordingIslandEnabled: (enabled: boolean) => void;
   setStartMinimized: (enabled: boolean) => void;
   setGcalAccounts: (accounts: CalendarAccount[]) => void;
   setMcalAccounts: (accounts: MicrosoftCalendarAccount[]) => void;
@@ -2143,6 +2146,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   audioCuesEnabled: readBoolean("audioCuesEnabled", true),
   pauseMediaOnDictation: readBoolean("pauseMediaOnDictation", false),
   floatingIconAutoHide: readBoolean("floatingIconAutoHide", false),
+  recordingIslandEnabled: readBoolean("recordingIslandEnabled", true),
   startMinimized: readBoolean("startMinimized", false),
   notificationsEnabled: readBoolean("notificationsEnabled", true),
   notifyMeetingDetection: readBoolean("notifyMeetingDetection", true),
@@ -2958,6 +2962,15 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     set({ floatingIconAutoHide: enabled });
     if (isBrowser) {
       window.electronAPI?.notifyFloatingIconAutoHideChanged?.(enabled);
+    }
+  },
+
+  setRecordingIslandEnabled: (enabled: boolean) => {
+    if (get().recordingIslandEnabled === enabled) return;
+    if (isBrowser) localStorage.setItem("recordingIslandEnabled", String(enabled));
+    set({ recordingIslandEnabled: enabled });
+    if (isBrowser) {
+      window.electronAPI?.notifyRecordingIslandChanged?.(enabled);
     }
   },
 

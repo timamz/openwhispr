@@ -309,6 +309,7 @@ process.on("unhandledRejection", (reason, promise) => {
 // Import helper module classes (but don't instantiate yet - wait for app.whenReady())
 const EnvironmentManager = require("./src/helpers/environment");
 const WindowManager = require("./src/helpers/windowManager");
+const RecordingIsland = require("./src/helpers/recordingIsland");
 const DatabaseManager = require("./src/helpers/database");
 const ClipboardManager = require("./src/helpers/clipboard");
 const WhisperManager = require("./src/helpers/whisper");
@@ -1658,6 +1659,8 @@ async function startApp() {
 
   await windowManager.setActivationModeCache(environmentManager.getActivationMode());
   windowManager.setFloatingIconAutoHide(environmentManager.getFloatingIconAutoHide());
+  windowManager.recordingIsland = new RecordingIsland();
+  windowManager.recordingIsland.setEnabled(environmentManager.getRecordingIslandEnabled?.());
   windowManager.setPanelStartPosition(environmentManager.getPanelStartPosition());
 
   let activationModeChangeQueue = Promise.resolve();
@@ -1710,6 +1713,15 @@ async function startApp() {
     }
   });
 
+  ipcMain.on("recording-island-changed", (_event, enabled) => {
+    const normalized = enabled !== false;
+    windowManager.setRecordingIslandEnabled?.(normalized);
+    environmentManager.saveRecordingIslandEnabled?.(normalized);
+    if (windowManager.mainWindow && !windowManager.mainWindow.isDestroyed()) {
+      windowManager.mainWindow.webContents.send("recording-island-changed", normalized);
+    }
+  });
+
   ipcMain.on("start-minimized-changed", (_event, enabled) => {
     if (debugLogger) debugLogger.info("Start minimized changed", { enabled });
     environmentManager.saveStartMinimized(enabled);
@@ -1745,6 +1757,7 @@ async function startApp() {
   windowManager.startedMinimized = startMinimized;
   await windowManager.createMainWindow();
   await checkStartupHold();
+  windowManager.recordingIsland?.init();
   if (!startMinimized) {
     await windowManager.createControlPanelWindow();
   }

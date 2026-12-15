@@ -3563,6 +3563,19 @@ declare global {
       registerMeetingHotkey?: (hotkey: string) => Promise<{ success: boolean; message?: string }>;
       notifyFloatingIconAutoHideChanged?: (enabled: boolean) => void;
       onFloatingIconAutoHideChanged?: (callback: (enabled: boolean) => void) => () => void;
+      notifyRecordingIslandChanged?: (enabled: boolean) => void;
+      onRecordingIslandChanged?: (callback: (enabled: boolean) => void) => () => void;
+      sendRecordingIslandLevel?: (level: number) => void;
+      onRecordingIslandUpdate?: (
+        callback: (update: {
+          phase: "idle" | "preparing" | "recording" | "processing";
+          startedAt: number;
+          layout: { hasNotch: boolean; notchWidth: number; height: number } | null;
+          text: string;
+        }) => void
+      ) => () => void;
+      onRecordingIslandLevel?: (callback: (level: number) => void) => () => void;
+      onRecordingIslandText?: (callback: (text: string) => void) => () => void;
       notifyStartMinimizedChanged?: (enabled: boolean) => void;
       notifyPanelStartPositionChanged?: (position: string) => void;
       getMainWindowHorizontalDirection?: () => Promise<"left" | "right">;

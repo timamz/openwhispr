@@ -68,8 +68,13 @@ export default function App() {
 
   // Floating icon auto-hide setting (read from store, synced via IPC)
   const floatingIconAutoHide = useSettingsStore((s) => s.floatingIconAutoHide);
+  // Personal fork: the recording island at the notch is the recording indicator,
+  // so the pill only appears when it has something to show.
+  const recordingIslandEnabled = useSettingsStore((s) => s.recordingIslandEnabled);
+  const pillHiddenWhenIdle = floatingIconAutoHide || recordingIslandEnabled;
   const panelStartPosition = useSettingsStore((s) => s.panelStartPosition);
-  const prevAutoHideRef = useRef(floatingIconAutoHide);
+  const prevAutoHideRef = useRef(pillHiddenWhenIdle);
+  const prevPillNeededRef = useRef(false);
   const [voiceHorizontalDirection, setVoiceHorizontalDirection] = useState(() =>
     resolveVoiceHorizontalDirection(panelStartPosition)
   );
@@ -282,6 +287,26 @@ export default function App() {
     return () => unsubscribe?.();
   }, []);
 
+  useEffect(() => {
+    const unsubscribe = window.electronAPI?.onRecordingIslandChanged?.((enabled) => {
+      localStorage.setItem("recordingIslandEnabled", String(enabled));
+      useSettingsStore.setState({ recordingIslandEnabled: enabled });
+    });
+    return () => unsubscribe?.();
+  }, []);
+
+  // The island draws its waveform from this window's microphone level.
+  useEffect(() => {
+    if (!recordingIslandEnabled || !isRecording) return undefined;
+    const report = () => {
+      const level = getAudioLevel();
+      if (level !== null) window.electronAPI?.sendRecordingIslandLevel?.(level);
+    };
+    report();
+    const interval = setInterval(report, 50);
+    return () => clearInterval(interval);
+  }, [recordingIslandEnabled, isRecording, getAudioLevel]);
+
   const isRecordingRef = useRef(isRecording);
 
   useLayoutEffect(() => {
@@ -341,8 +366,21 @@ export default function App() {
   // Auto-hide the floating icon when idle (setting enabled or dictation cycle completed)
   useEffect(() => {
     let hideTimeout;
+    const pillNeeded = toastCount > 0 || dictationErrorPillHandoffActive;
+    const pillWasNeeded = prevPillNeededRef.current;
+    prevPillNeededRef.current = pillNeeded;
 
-    if (
+    if (recordingIslandEnabled) {
+      // Recording and processing show in the island; the pill surfaces only for
+      // a toast or an error, and leaves again once it has been read.
+      if (pillNeeded) {
+        if (!pillWasNeeded) window.electronAPI?.showDictationPanel?.();
+      } else {
+        hideTimeout = setTimeout(() => {
+          window.electronAPI?.hideWindow?.();
+        }, 500);
+      }
+    } else if (
       floatingIconAutoHide &&
       !isRecording &&
       !isVisuallyProcessing &&
@@ -356,16 +394,18 @@ export default function App() {
       hideTimeout = setTimeout(() => {
         window.electronAPI?.hideWindow?.({ onlyIfIdle: true });
       }, 500);
-    } else if (!floatingIconAutoHide && prevAutoHideRef.current) {
+    } else if (!pillHiddenWhenIdle && prevAutoHideRef.current) {
       window.electronAPI?.showDictationPanel?.();
     }
 
-    prevAutoHideRef.current = floatingIconAutoHide;
+    prevAutoHideRef.current = pillHiddenWhenIdle;
     return () => clearTimeout(hideTimeout);
   }, [
     isRecording,
     isVisuallyProcessing,
     floatingIconAutoHide,
+    recordingIslandEnabled,
+    pillHiddenWhenIdle,
     toastCount,
     dictationErrorPillHandoffActive,
     liveTranscript.mounted,

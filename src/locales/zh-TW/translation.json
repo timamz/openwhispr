@@ -2090,6 +2090,8 @@
       "floatingIcon": {
         "autoHide": "閒置時自動隱藏",
         "autoHideDescription": "在開始語音輸入前保持圖示隱藏",
+        "recordingIsland": "Dynamic Island while recording",
+        "recordingIslandDescription": "Show recording in a notch-style island at the top of the screen instead of the floating icon. The icon stays hidden unless there is something to read.",
         "description": "控制語音輸入圖示在畫面上的顯示時機",
         "title": "浮動圖示",
         "startPosition": "起始位置",

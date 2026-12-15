@@ -11,6 +11,8 @@ import { I18nDirectionProvider } from "./components/I18nDirectionProvider.tsx";
 import { ToastProvider } from "./components/ui/Toast.tsx";
 import { SettingsProvider } from "./hooks/useSettings";
 import { bindDocumentLanguage } from "./utils/i18nDocument";
+import { isRecordingIslandWindow } from "./utils/windowContext";
+import RecordingIsland from "./components/dictation/RecordingIsland.tsx";
 
 import i18n from "./i18n";
 import { initializeUiLanguage } from "./locales/uiLanguageRuntime";
@@ -31,6 +33,12 @@ i18n.on("languageChanged", syncUiLanguage);
 
 void initializeUiLanguage().then(() => {
   const root = ReactDOM.createRoot(document.getElementById("root"));
+  // The recording island renders nothing but itself: no toasts, settings sync
+  // or routing, which belong to the app's real windows.
+  if (isRecordingIslandWindow()) {
+    root.render(<RecordingIsland />);
+    return;
+  }
   root.render(
     <React.StrictMode>
       <ErrorBoundary>

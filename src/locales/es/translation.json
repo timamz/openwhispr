@@ -2142,6 +2142,8 @@
       "floatingIcon": {
         "autoHide": "Ocultar automáticamente cuando está inactivo",
         "autoHideDescription": "Mantén el ícono oculto hasta que comiences a dictar",
+        "recordingIsland": "Dynamic Island while recording",
+        "recordingIslandDescription": "Show recording in a notch-style island at the top of the screen instead of the floating icon. The icon stays hidden unless there is something to read.",
         "description": "Controla cuándo es visible el ícono de dictado en tu pantalla",
         "title": "Ícono flotante",
         "startPosition": "Posición inicial",

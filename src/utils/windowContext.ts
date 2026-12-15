@@ -9,5 +9,11 @@ export const isControlPanelWindow = (): boolean => hasRouteFlag("panel");
 
 export const isAgentWindow = (): boolean => hasRouteFlag("agent");
 
+// Personal fork: the notch-style recording indicator's own window.
+export const isRecordingIslandWindow = (): boolean => hasRouteFlag("recording-island");
+
 export const isDictationPanelWindow = (): boolean =>
-  typeof window !== "undefined" && !isControlPanelWindow() && !isAgentWindow();
+  typeof window !== "undefined" &&
+  !isControlPanelWindow() &&
+  !isAgentWindow() &&
+  !isRecordingIslandWindow();

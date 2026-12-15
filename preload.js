@@ -1295,6 +1295,26 @@ contextBridge.exposeInMainWorld("electronAPI", {
   notifyHotkeyChanged: (hotkey) => ipcRenderer.send("hotkey-changed", hotkey),
   registerMeetingHotkey: (hotkey) => ipcRenderer.invoke("register-meeting-hotkey", hotkey),
 
+  // Recording island (personal fork)
+  notifyRecordingIslandChanged: (enabled) => ipcRenderer.send("recording-island-changed", enabled),
+  onRecordingIslandChanged: registerListener(
+    "recording-island-changed",
+    (callback) => (_event, enabled) => callback(enabled)
+  ),
+  sendRecordingIslandLevel: (level) => ipcRenderer.send("recording-island-level", level),
+  onRecordingIslandUpdate: registerListener(
+    "recording-island-update",
+    (callback) => (_event, update) => callback(update)
+  ),
+  onRecordingIslandLevel: registerListener(
+    "recording-island-level",
+    (callback) => (_event, level) => callback(level)
+  ),
+  onRecordingIslandText: registerListener(
+    "recording-island-text",
+    (callback) => (_event, text) => callback(text)
+  ),
+
   // Floating icon auto-hide
   notifyFloatingIconAutoHideChanged: (enabled) =>
     ipcRenderer.send("floating-icon-auto-hide-changed", enabled),

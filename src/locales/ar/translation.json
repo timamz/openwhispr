@@ -6083,6 +6083,8 @@
       "floatingIcon": {
         "autoHide": "إخفاء تلقائي عند الخمول",
         "autoHideDescription": "إبقاء الرمز مخفيًا حتى تبدأ في الإملاء",
+        "recordingIsland": "Dynamic Island while recording",
+        "recordingIslandDescription": "Show recording in a notch-style island at the top of the screen instead of the floating icon. The icon stays hidden unless there is something to read.",
         "startPosition": "موضع البدء",
         "startPositionDescription": "مكان ظهور لوحة مسجل الصوت على الشاشة",
         "bottomRight": "أسفل اليمين",

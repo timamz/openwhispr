@@ -46,8 +46,12 @@ export function useMainWindowSizeOwner({
       // Retry (and the hotkey) clear the error card by starting the next
       // dictation. Handing the window back to auto-hide then would leave that
       // recording running with no pill on screen (#2141).
-      shouldAutoHide: () =>
-        useSettingsStore.getState().floatingIconAutoHide && !dictationActiveRef.current,
+      // With the recording island on, the island shows that recording, not the pill.
+      shouldAutoHide: () => {
+        const { floatingIconAutoHide, recordingIslandEnabled } = useSettingsStore.getState();
+        if (recordingIslandEnabled) return true;
+        return floatingIconAutoHide && !dictationActiveRef.current;
+      },
       hideWindow: () => window.electronAPI?.hideWindow?.(),
     });
     handoffRef.current = handoff;

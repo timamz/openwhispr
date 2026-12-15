@@ -2090,6 +2090,8 @@
       "floatingIcon": {
         "autoHide": "空闲时自动隐藏",
         "autoHideDescription": "在开始听写前保持图标隐藏",
+        "recordingIsland": "Dynamic Island while recording",
+        "recordingIslandDescription": "Show recording in a notch-style island at the top of the screen instead of the floating icon. The icon stays hidden unless there is something to read.",
         "description": "控制听写图标在屏幕上的显示",
         "title": "悬浮图标",
         "startPosition": "起始位置",

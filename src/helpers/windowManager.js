@@ -132,6 +132,9 @@ class WindowManager {
     this._nativeKeyListenersReady = false;
     this._cachedActivationMode = "tap";
     this._floatingIconAutoHide = false;
+    // Personal fork: a notch-style recording indicator replaces the floating pill.
+    // main.js attaches it (./recordingIsland) before the windows are created.
+    this.recordingIsland = null;
     this._panelStartPosition = "bottom-right";
     this._activeHorizontalDirection = null;
     this._mainWindowInteractive = false;
@@ -1114,6 +1117,7 @@ class WindowManager {
 
     this._dictationLifecycleState = nextState;
     this._isDictatingToggle = isDictationRecording(nextState);
+    this.recordingIsland?.setPhase(nextState);
     this.syncUserRecording();
     this.onDictationStateChanged?.(nextState, voiceAgentRequested);
     return true;
@@ -1403,6 +1407,31 @@ class WindowManager {
   setFloatingIconAutoHide(enabled) {
     this._floatingIconAutoHide = Boolean(enabled);
     this._syncIdleScreenFollow();
+  }
+
+  setRecordingIslandEnabled(enabled) {
+    this.recordingIsland?.setEnabled(enabled);
+    if (this._recordingIslandActive()) {
+      this.recordingIsland.setPhase(this._dictationLifecycleState);
+      this.hideDictationPanel({ onlyIfIdle: true });
+    } else if (!this._floatingIconAutoHide && !this._onboardingActive) {
+      this.showDictationPanel({ reposition: true });
+    }
+    this._syncIdleScreenFollow();
+  }
+
+  isRecordingIslandEnabled() {
+    return this._recordingIslandActive();
+  }
+
+  _recordingIslandActive() {
+    return Boolean(this.recordingIsland?.isEnabled());
+  }
+
+  // The pill stays off screen while idle: auto-hide is on, or the recording
+  // island is the indicator.
+  _isPillHiddenWhenIdle() {
+    return this._floatingIconAutoHide || this._recordingIslandActive();
   }
 
   getMainWindowHorizontalDirection() {
@@ -1721,6 +1750,10 @@ class WindowManager {
   async showTranscriptionPreview(text) {
     if (this._onboardingActive) return;
     if (!this.mainWindow || this.mainWindow.isDestroyed()) return;
+    if (this._recordingIslandActive()) {
+      this.recordingIsland?.setPreviewText(text);
+      return;
+    }
     this.mainWindow.webContents.send("preview-text", text);
     // Partials arrive several times a second; re-showing a visible window
     // restacks it (and re-fires "show") on every chunk (#1262).
@@ -1733,6 +1766,10 @@ class WindowManager {
   appendTranscriptionPreview(text) {
     if (this._onboardingActive) return;
     if (!this.mainWindow || this.mainWindow.isDestroyed()) return;
+    if (this._recordingIslandActive()) {
+      this.recordingIsland?.appendPreviewText(text);
+      return;
+    }
     this.mainWindow.webContents.send("preview-append", text);
   }
 
@@ -1748,6 +1785,10 @@ class WindowManager {
   completeTranscriptionPreview(text) {
     if (this._onboardingActive) return;
     if (!this.mainWindow || this.mainWindow.isDestroyed()) return;
+    if (this._recordingIslandActive()) {
+      this.recordingIsland?.setPreviewText(text);
+      return;
+    }
     const payload = { text };
     this.mainWindow.webContents.send("preview-result", payload);
     this.enforceMainWindowOnTop();
@@ -1941,7 +1982,7 @@ class WindowManager {
     if (
       this.isQuitting ||
       this._onboardingActive ||
-      this._floatingIconAutoHide ||
+      this._isPillHiddenWhenIdle() ||
       !this.mainWindow ||
       this.mainWindow.isDestroyed() ||
       typeof this.mainWindow.isVisible !== "function" ||
@@ -2051,6 +2092,7 @@ class WindowManager {
     if (this._onboardingActive) return;
     const {
       focus = false,
+      reveal = false,
       reposition = false,
       targetPidPromise,
       useLastTarget = Boolean(targetPidPromise),
@@ -2059,6 +2101,10 @@ class WindowManager {
     if (reposition) {
       void this._repositionToActiveDisplay(targetPidPromise, { useLastTarget });
     }
+    // With the recording island as the indicator, starting a dictation must not
+    // bring the pill back. Only something the user has to read (a toast, an
+    // error) or an explicit open from the tray reveals it.
+    if (this._recordingIslandActive() && !focus && !reveal) return;
     if (this.mainWindow.isMinimized()) {
       this.mainWindow.restore();
     }
@@ -2095,7 +2141,7 @@ class WindowManager {
     this.sendCancelDictation();
     this.hideDictationPanel();
     this._onboardingActive = false;
-    if (!this._floatingIconAutoHide) this.showDictationPanel({ reposition: true });
+    if (!this._isPillHiddenWhenIdle()) this.showDictationPanel({ reposition: true });
     this.requestCancelShortcutApproval();
     this.agentWindow?.prewarm();
     return true;
@@ -2392,7 +2438,7 @@ class WindowManager {
         this.mainWindow &&
         !this.mainWindow.isDestroyed() &&
         !this.mainWindow.isVisible() &&
-        !this._floatingIconAutoHide
+        !this._isPillHiddenWhenIdle()
       ) {
         this.showDictationPanel?.({ reposition: true });
       }
@@ -2401,7 +2447,7 @@ class WindowManager {
     win.once("ready-to-show", () => {
       clearTimeout(showTimeout);
       this.enforceMainWindowOnTop();
-      if (!this.mainWindow.isVisible() && !this._floatingIconAutoHide) {
+      if (!this.mainWindow.isVisible() && !this._isPillHiddenWhenIdle()) {
         this.showDictationPanel?.({ reposition: true });
       }
     });
