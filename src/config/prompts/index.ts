@@ -25,11 +25,18 @@ export interface ResolvePromptOptions {
 }
 
 export function resolvePrompt(kind: PromptKind, opts: ResolvePromptOptions): string {
-  const custom = opts.promptTemplate ?? useSettingsStore.getState().customPrompts[kind];
+  const savedCustom = useSettingsStore.getState().customPrompts[kind];
+  const custom = opts.promptTemplate ?? savedCustom;
   const template = custom || getDefaultPromptText(kind, opts.uiLanguage);
-  // Let a custom cleanup prompt define its own output language instead of
-  // appending an instruction based on the transcription input language.
-  const language = kind === "cleanup" && custom ? undefined : opts.language;
+  // Personal fork: let the user's saved cleanup prompt define its own output
+  // language instead of appending one based on the transcription input language
+  // (the English shortcut must not be told to answer in Russian). A request-local
+  // template (or "" for the default) keeps the normal instruction, and so does
+  // the Chinese script line, which is not a language choice.
+  const usesSavedCleanupPrompt =
+    kind === "cleanup" && opts.promptTemplate === undefined && Boolean(savedCustom);
+  const scriptOnly = opts.language === "auto" && Boolean(opts.cleanupScript);
+  const language = usesSavedCleanupPrompt && !scriptOnly ? undefined : opts.language;
   return applySubstitutions(template, { ...opts, language });
 }
 

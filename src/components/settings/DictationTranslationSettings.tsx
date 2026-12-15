@@ -72,11 +72,8 @@ export default function DictationTranslationSettings() {
           <SettingsPanel>
             <SettingsPanelRow>
               <SettingsRow
-                label={t("dictationTranslation.cleanupFirst", "Run cleanup prompt first")}
-                description={t(
-                  "dictationTranslation.cleanupFirstDescription",
-                  "Turn off when this shortcut's prompt already handles cleanup."
-                )}
+                label={t("dictationTranslation.cleanupFirst")}
+                description={t("dictationTranslation.cleanupFirstDescription")}
               >
                 <Toggle
                   checked={translationCleanupEnabled}

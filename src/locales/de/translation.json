@@ -7463,7 +7463,9 @@
     "addTarget": "Sprache hinzufügen…",
     "activeTarget": "Aktive Zielsprache",
     "removeTarget": "{{language}} entfernen",
-    "maxTargets": "Bis zu {{max}} Sprachen"
+    "maxTargets": "Bis zu {{max}} Sprachen",
+    "cleanupFirst": "Run cleanup prompt first",
+    "cleanupFirstDescription": "Turn off when this shortcut's prompt already handles cleanup."
   },
   "meetingNotification": {
     "title": "Meeting erkannt",

@@ -7463,7 +7463,9 @@
     "addTarget": "言語を追加…",
     "activeTarget": "使用中の翻訳先言語",
     "removeTarget": "{{language}}を削除",
-    "maxTargets": "最大{{max}}言語"
+    "maxTargets": "最大{{max}}言語",
+    "cleanupFirst": "Run cleanup prompt first",
+    "cleanupFirstDescription": "Turn off when this shortcut's prompt already handles cleanup."
   },
   "meetingNotification": {
     "title": "会議を検出しました",

@@ -7463,7 +7463,9 @@
     "addTarget": "添加语言…",
     "activeTarget": "当前目标语言",
     "removeTarget": "移除{{language}}",
-    "maxTargets": "最多 {{max}} 种语言"
+    "maxTargets": "最多 {{max}} 种语言",
+    "cleanupFirst": "Run cleanup prompt first",
+    "cleanupFirstDescription": "Turn off when this shortcut's prompt already handles cleanup."
   },
   "meetingNotification": {
     "title": "检测到会议",

@@ -7741,7 +7741,9 @@
     "addTarget": "Добавить язык…",
     "activeTarget": "Активный язык перевода",
     "removeTarget": "Удалить {{language}}",
-    "maxTargets": "До {{max}} языков"
+    "maxTargets": "До {{max}} языков",
+    "cleanupFirst": "Сначала запускать промпт очистки",
+    "cleanupFirstDescription": "Выключите, если промпт этой горячей клавиши уже выполняет очистку."
   },
   "meetingNotification": {
     "title": "Обнаружена встреча",

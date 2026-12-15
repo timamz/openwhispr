@@ -8049,7 +8049,9 @@
     "addTarget": "إضافة لغة...",
     "activeTarget": "اللغة المستهدفة النشطة",
     "removeTarget": "إزالة {{language}}",
-    "maxTargets": "ما يصل إلى {{max}} لغات"
+    "maxTargets": "ما يصل إلى {{max}} لغات",
+    "cleanupFirst": "Run cleanup prompt first",
+    "cleanupFirstDescription": "Turn off when this shortcut's prompt already handles cleanup."
   },
   "meetingNotification": {
     "title": "تم اكتشاف اجتماع",

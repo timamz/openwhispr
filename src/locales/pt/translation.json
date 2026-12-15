@@ -7493,7 +7493,9 @@
     "addTarget": "Adicionar idioma…",
     "activeTarget": "Idioma de destino ativo",
     "removeTarget": "Remover {{language}}",
-    "maxTargets": "Até {{max}} idiomas"
+    "maxTargets": "Até {{max}} idiomas",
+    "cleanupFirst": "Run cleanup prompt first",
+    "cleanupFirstDescription": "Turn off when this shortcut's prompt already handles cleanup."
   },
   "meetingNotification": {
     "title": "Reunião detectada",
