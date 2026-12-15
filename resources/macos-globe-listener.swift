@@ -335,7 +335,7 @@ guard let monitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, h
 // Detect another key pressed while Fn is held (e.g. Fn+Arrow → Home) so the
 // JS side can cancel an in-progress bare-Fn push-to-talk instead of transcribing noise.
 let keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { event in
-    if !event.modifierFlags.intersection([.command, .option]).isEmpty {
+    if !event.modifierFlags.intersection([.command, .option, .shift]).isEmpty {
         emit("REGULAR_KEY_DOWN")
     }
     if fnIsDown && !fnInterrupted {

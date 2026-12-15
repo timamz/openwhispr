@@ -41,6 +41,7 @@ class GlobeKeyManager extends EventEmitter {
     mouseButtons = [],
     suppressGlobeAction = false,
     commandOptionHotkey = false,
+    shiftOptionHotkey = false,
   } = {}) {
     const next = {
       mouseButtons: [
@@ -48,6 +49,7 @@ class GlobeKeyManager extends EventEmitter {
       ].sort(),
       suppressGlobeAction: Boolean(suppressGlobeAction),
       ...(commandOptionHotkey ? { commandOptionHotkey: true } : {}),
+      ...(shiftOptionHotkey ? { shiftOptionHotkey: true } : {}),
     };
 
     if (JSON.stringify(next) === JSON.stringify(this.config)) {
@@ -55,7 +57,10 @@ class GlobeKeyManager extends EventEmitter {
     }
 
     this.config = next;
-    this.commandOptionGesture.reset();
+    this.commandOptionGesture = new MacCommandOptionGesture({
+      commandOptionHotkey,
+      shiftOptionHotkey,
+    });
 
     if (!this.process) {
       return;
@@ -67,6 +72,15 @@ class GlobeKeyManager extends EventEmitter {
       this.stop();
       this.start();
     }
+  }
+
+  _isDeferredModifier(modifier) {
+    return (
+      (modifier === "RightOption" &&
+        (this.config.commandOptionHotkey || this.config.shiftOptionHotkey)) ||
+      (modifier === "RightCommand" && this.config.commandOptionHotkey) ||
+      (modifier === "RightShift" && this.config.shiftOptionHotkey)
+    );
   }
 
   _sendConfiguration() {
@@ -279,12 +293,13 @@ class GlobeKeyManager extends EventEmitter {
         .filter(Boolean)
         .forEach((line) => {
           if (line === "REGULAR_KEY_DOWN") {
-            if (this.config.commandOptionHotkey) this.commandOptionGesture.keyDown();
+            if (this.config.commandOptionHotkey || this.config.shiftOptionHotkey)
+              this.commandOptionGesture.keyDown();
           } else if (line.startsWith("MODIFIER_FLAGS:")) {
-            if (!this.config.commandOptionHotkey) return;
+            if (!this.config.commandOptionHotkey && !this.config.shiftOptionHotkey) return;
             const [, flags, keyCode] = line.split(":");
             const trigger = this.commandOptionGesture.flagsChanged(Number(flags), Number(keyCode));
-            if (trigger === "Command+Alt") {
+            if (trigger === "Command+Alt" || trigger === "Alt+Shift") {
               this.emit("modifier-chord", trigger);
             } else if (trigger) {
               this.emit("right-modifier-down", trigger);
@@ -298,15 +313,13 @@ class GlobeKeyManager extends EventEmitter {
             this.emit("globe-interrupted");
           } else if (line.startsWith("RIGHT_MOD_DOWN:")) {
             const modifier = line.replace("RIGHT_MOD_DOWN:", "").trim();
-            if (this.config.commandOptionHotkey && /^(RightOption|RightCommand)$/.test(modifier))
-              return;
+            if (this._isDeferredModifier(modifier)) return;
             if (modifier) {
               this.emit("right-modifier-down", modifier);
             }
           } else if (line.startsWith("RIGHT_MOD_UP:")) {
             const modifier = line.replace("RIGHT_MOD_UP:", "").trim();
-            if (this.config.commandOptionHotkey && /^(RightOption|RightCommand)$/.test(modifier))
-              return;
+            if (this._isDeferredModifier(modifier)) return;
             if (modifier) {
               this.emit("right-modifier-up", modifier);
             }

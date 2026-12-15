@@ -861,10 +861,12 @@ class HotkeyManager extends EventEmitter {
     const mouseButtons = new Set();
     let suppressGlobeAction = false;
     let commandOptionHotkey = false;
+    let shiftOptionHotkey = false;
 
     for (const slotName of slotNames) {
       for (const hotkey of this.getSlotHotkeys(slotName)) {
         if (hotkey === "Command+Alt") commandOptionHotkey = true;
+        if (hotkey === "Alt+Shift") shiftOptionHotkey = true;
         if (isMouseButtonHotkey(hotkey)) {
           mouseButtons.add(hotkey);
         } else if (isGlobeLikeHotkey(hotkey)) {
@@ -877,6 +879,7 @@ class HotkeyManager extends EventEmitter {
       mouseButtons: [...mouseButtons],
       suppressGlobeAction,
       ...(commandOptionHotkey ? { commandOptionHotkey: true } : {}),
+      ...(shiftOptionHotkey ? { shiftOptionHotkey: true } : {}),
     };
   }
 
@@ -956,7 +959,7 @@ class HotkeyManager extends EventEmitter {
         return { success: true, hotkey, accelerator: null };
       }
 
-      if (process.platform === "darwin" && hotkey === "Command+Alt") {
+      if (process.platform === "darwin" && ["Command+Alt", "Alt+Shift"].includes(hotkey)) {
         return { success: true, hotkey, accelerator: null };
       }
 

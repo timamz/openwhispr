@@ -375,3 +375,24 @@ test("the listener is not started off macOS", () => {
 
   assert.equal(spawnCalls.length, 0);
 });
+
+test("Shift+Option routes separately from Command+Option and bare Option", () => {
+  const { GlobeKeyManager, spawnCalls } = loadManager();
+  const manager = new GlobeKeyManager();
+  manager.setConfiguration({ commandOptionHotkey: true, shiftOptionHotkey: true });
+  const events = [];
+  manager.on("right-modifier-down", (key) => events.push(key));
+  manager.on("modifier-chord", (key) => events.push(key));
+  manager.start();
+  const stdout = spawnCalls[0].child.stdout;
+  stdout.emit(
+    "data",
+    "RIGHT_MOD_DOWN:RightShift\nMODIFIER_FLAGS:8:60\nRIGHT_MOD_DOWN:RightOption\nMODIFIER_FLAGS:9:61\nRIGHT_MOD_UP:RightShift\nMODIFIER_FLAGS:1:60\nRIGHT_MOD_UP:RightOption\nMODIFIER_FLAGS:0:61\n"
+  );
+  stdout.emit("data", "MODIFIER_FLAGS:1:61\nMODIFIER_FLAGS:3:55\nMODIFIER_FLAGS:0:55\n");
+  stdout.emit("data", "MODIFIER_FLAGS:1:61\nMODIFIER_FLAGS:0:61\n");
+  assert.deepEqual(events, ["Alt+Shift", "Command+Alt", "RightOption"]);
+  stdout.emit("data", "MODIFIER_FLAGS:9:61\nREGULAR_KEY_DOWN\nMODIFIER_FLAGS:0:61\n");
+  assert.deepEqual(events, ["Alt+Shift", "Command+Alt", "RightOption"]);
+  manager.stop();
+});

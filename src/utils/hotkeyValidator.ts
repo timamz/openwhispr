@@ -663,18 +663,18 @@ export function validateHotkey(
   const modifierCount = parts.filter((part) => normalizeModifier(part, platform) !== null).length;
   const hasBaseKey = parts.length > modifierCount;
 
-  // The macOS native listener supports Command+Option; other modifier-only
+  // The macOS native listener supports Command+Option and Shift+Option; other modifier-only
   // chords cannot be registered through Electron.
   if (
     !hasBaseKey &&
     modifierCount >= 2 &&
     platform === "darwin" &&
-    normalizeHotkey(hotkey, platform) !== "Command+Alt"
+    !["Command+Alt", "Alt+Shift"].includes(normalizeHotkey(hotkey, platform))
   ) {
     return {
       valid: false,
       error:
-        "On macOS, use Command+Option, a single right-side modifier (e.g. RightOption), or add a regular key.",
+        "On macOS, use Command+Option, Shift+Option, a single right-side modifier (e.g. RightOption), or add a regular key.",
       errorCode: "MODIFIER_ONLY_UNSUPPORTED",
     };
   }

@@ -82,3 +82,33 @@ test("re-registering a slot replaces its previous accelerators", async () => {
   assert.equal(registered.has("F6"), true);
   assert.equal(registered.has("F5"), true);
 });
+
+test("macOS Shift+Option registers alongside Command+Option through the native listener", async () => {
+  const originalPlatform = process.platform;
+  Object.defineProperty(process, "platform", { value: "darwin", configurable: true });
+  try {
+    const mgr = new HotkeyManager();
+    assert.equal(
+      (await mgr.registerSlot("voiceAgent", "Alt+Shift", noop, { atomic: true })).success,
+      true
+    );
+    assert.equal(
+      (await mgr.registerSlot("translation", "Command+Alt", noop, { atomic: true })).success,
+      true
+    );
+    assert.equal(registered.size, 0);
+    assert.deepEqual(mgr.getMacNativeListenerConfig(["voiceAgent", "translation"]), {
+      mouseButtons: [],
+      suppressGlobeAction: false,
+      commandOptionHotkey: true,
+      shiftOptionHotkey: true,
+    });
+    await mgr.unregisterSlot("voiceAgent");
+    assert.equal(
+      mgr.getMacNativeListenerConfig(["voiceAgent", "translation"]).shiftOptionHotkey,
+      undefined
+    );
+  } finally {
+    Object.defineProperty(process, "platform", { value: originalPlatform, configurable: true });
+  }
+});
