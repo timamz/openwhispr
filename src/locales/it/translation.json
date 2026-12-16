@@ -1024,7 +1024,9 @@
     },
     "corti": {
       "euOnly": "I modelli Corti sono disponibili solo nella regione UE."
-    }
+    },
+    "codexDescription": "Sends text to the installed Codex CLI using your ChatGPT sign-in. No API key needed.",
+    "codexSetup": "Use Whisper Base + ChatGPT Codex · English / Russian"
   },
   "transcription": {
     "modelCard": "Scheda del modello",
