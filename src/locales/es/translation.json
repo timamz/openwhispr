@@ -1026,6 +1026,7 @@
       "euOnly": "Los modelos de Corti solo están disponibles en la región de la UE."
     },
     "codexDescription": "Sends text to the installed Codex CLI using your ChatGPT sign-in. No API key needed.",
+    "codexLunaDescription": "GPT-6 Luna through your ChatGPT Codex sign-in with a short dictation-only prompt. About a second faster. No API key needed.",
     "codexSetup": "Use Whisper Base + ChatGPT Codex · English / Russian"
   },
   "transcription": {

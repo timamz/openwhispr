@@ -872,6 +872,7 @@
   "reasoning": {
     "codexSetup": "Whisper Base + ChatGPT Codex · Английский / Русский",
     "codexDescription": "Отправляет текст в установленный Codex CLI через ваш аккаунт ChatGPT. Ключ API не нужен.",
+    "codexLunaDescription": "GPT-6 Luna через ваш аккаунт ChatGPT в Codex с коротким промптом только для диктовки. Примерно на секунду быстрее. Ключ API не нужен.",
     "mode": {
       "cloud": "Облако",
       "local": "Локально",

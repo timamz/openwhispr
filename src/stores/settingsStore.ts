@@ -251,7 +251,7 @@ export function reasoningModelBelongsToProvider(providerId: string, modelId: str
   if (!modelId) return false;
   // Custom and OpenRouter ids are free-form; any remembered id is valid.
   // Tinfoil's separate live overlay is shared with the picker and policy defaults.
-  if (providerId === "codex") return modelId === "codex-default";
+  if (providerId === "codex") return modelId === "codex-default" || modelId === "codex-luna";
   if (providerId === "custom" || providerId === "openrouter") return true;
   return (
     getCloudModelProviders()

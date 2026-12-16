@@ -139,7 +139,11 @@ test("both dictation scopes use Codex without an API key, and preserve separate 
   assert.equal(ipc.mock.callCount(), 2);
   assert.match(ipc.mock.calls[0].arguments[0], /<transcript>\nuh hello\n<\/transcript>/);
   assert.match(ipc.mock.calls[0].arguments[1], /Clean in English/);
-  assert.deepEqual(ipc.mock.calls[1].arguments, ["hello", "Translate to Russian."]);
+  assert.deepEqual(ipc.mock.calls[1].arguments, [
+    "hello",
+    "Translate to Russian.",
+    "codex-default",
+  ]);
 });
 
 test("guest preset keeps the chosen primary shortcut, uses Whisper Base and saves both prompts", async (t) => {
@@ -176,4 +180,23 @@ test("guest preset keeps the chosen primary shortcut, uses Whisper Base and save
   assert.equal(storage.getItem("cleanupModel"), "codex-default");
   assert.match(storage.getItem("customPrompt.cleanup"), /English/);
   assert.match(storage.getItem("customPrompt.translate"), /русском/);
+});
+
+test("the faster Codex option runs GPT-6 Luna with short dictation instructions", async (t) => {
+  const { calls, processCodexDictation } = mockCli(t, { stdout: '{"text":"Done."}' });
+  const signal = new AbortController().signal;
+  assert.equal(
+    await processCodexDictation("done", "Only clean up.", signal, "codex-luna"),
+    "Done."
+  );
+  const { args } = calls[1];
+  assert.equal(args[args.indexOf("-m") + 1], "gpt-6-luna");
+  const instructions = args[args.indexOf("-c", args.indexOf("-m")) + 1];
+  assert.match(instructions, /^model_instructions_file="\/.+instructions\.md"$/);
+  assert.equal(args.at(-1), "-");
+
+  const plain = mockCli(t, { stdout: '{"text":"Done."}' });
+  await plain.processCodexDictation("done", "Only clean up.", signal, "unknown-model");
+  assert.equal(plain.calls[1].args.includes("-m"), false);
+  assert.equal(plain.calls[1].args.join(" ").includes("model_instructions_file"), false);
 });

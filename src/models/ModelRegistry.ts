@@ -335,8 +335,16 @@ function buildReasoningProviders(): ReasoningProviders {
       {
         value: "codex-default",
         label: "Codex · ChatGPT",
-        description: "Use the installed Codex CLI with your ChatGPT sign-in. Only text goes to Codex.",
+        description:
+          "Use the installed Codex CLI with your ChatGPT sign-in. Only text goes to Codex.",
         descriptionKey: "reasoning.codexDescription",
+      },
+      {
+        value: "codex-luna",
+        label: "Codex · GPT-6 Luna (faster)",
+        description:
+          "GPT-6 Luna through Codex with a short dictation-only prompt. About a second faster.",
+        descriptionKey: "reasoning.codexLunaDescription",
       },
     ],
   };

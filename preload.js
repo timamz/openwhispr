@@ -839,8 +839,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
   // Codex dictation and local reasoning
   isCodexSignedIn: () => ipcRenderer.invoke("is-codex-signed-in"),
-  processCodexDictation: (text, systemPrompt) =>
-    ipcRenderer.invoke("process-codex-dictation", text, systemPrompt),
+  processCodexDictation: (text, systemPrompt, model) =>
+    ipcRenderer.invoke("process-codex-dictation", text, systemPrompt, model),
   processLocalReasoning: (text, modelId, agentName, config) =>
     ipcRenderer.invoke("process-local-reasoning", text, modelId, agentName, config),
   checkLocalReasoningAvailable: () => ipcRenderer.invoke("check-local-reasoning-available"),

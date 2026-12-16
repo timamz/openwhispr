@@ -2953,7 +2953,8 @@ declare global {
       isCodexSignedIn: () => Promise<boolean>;
       processCodexDictation: (
         text: string,
-        systemPrompt: string
+        systemPrompt: string,
+        model?: string
       ) => Promise<{ success: true; text: string } | ({ success: false } & IpcErrorFields)>;
 
       // Local reasoning

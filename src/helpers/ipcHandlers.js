@@ -8868,11 +8868,14 @@ class IPCHandlers {
 
     ipcMain.handle("is-codex-signed-in", () => require("./codexDictation").isCodexSignedIn());
 
-    handleRemoteProduct("process-codex-dictation", async (_event, text, systemPrompt) => {
+    handleRemoteProduct("process-codex-dictation", async (_event, text, systemPrompt, model) => {
       const { processCodexDictation } = require("./codexDictation");
       const signal = this._productRequestContext.getStore().signal;
       try {
-        return { success: true, text: await processCodexDictation(text, systemPrompt, signal) };
+        return {
+          success: true,
+          text: await processCodexDictation(text, systemPrompt, signal, model),
+        };
       } catch (error) {
         return { success: false, ...ipcErrorFields(error) };
       }
