@@ -60,6 +60,7 @@ const OPENROUTER_KEYS_URL = "https://openrouter.ai/keys";
 
 const CLOUD_PROVIDER_IDS = [
   "openai",
+  "codex",
   "anthropic",
   "gemini",
   "groq",
@@ -601,7 +602,12 @@ export default function ReasoningModelSelector({
   const cloudProviderTabs = useMemo(
     () =>
       filterByokProviderOptionsByPolicy(
-        CLOUD_PROVIDER_IDS.map((id): ProviderTabItem => ({
+        CLOUD_PROVIDER_IDS.filter(
+          (id) =>
+            id !== "codex" ||
+            (getCachedPlatform() === "darwin" &&
+              (selectionScope === "dictationCleanup" || selectionScope === "dictationTranslation"))
+        ).map((id): ProviderTabItem => ({
           id,
           name:
             id === "custom"
@@ -613,7 +619,7 @@ export default function ReasoningModelSelector({
         "llm",
         policyState
       ),
-    [policyState, t]
+    [policyState, selectionScope, t]
   );
   const cloudProviders = cloudProviderTabs;
   const cloudProviderFallback = reconcileProviderSelection(selectedCloudProvider, cloudProviders);

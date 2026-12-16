@@ -37,6 +37,7 @@ function defaultDevicePolicy() {
         ...registryData.cloudProviders.map((provider) => provider.id),
         "assemblyai",
         "openrouter",
+        "codex",
         "custom",
       ],
       allowedEnterpriseProviders: ["bedrock", "azure", "vertex", "anthropic"],

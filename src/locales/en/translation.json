@@ -870,6 +870,8 @@
     }
   },
   "reasoning": {
+    "codexSetup": "Use Whisper Base + ChatGPT Codex · English / Russian",
+    "codexDescription": "Sends text to the installed Codex CLI using your ChatGPT sign-in. No API key needed.",
     "mode": {
       "cloud": "Cloud",
       "local": "Local",

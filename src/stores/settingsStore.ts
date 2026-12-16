@@ -143,6 +143,7 @@ export const TRANSCRIPTION_POLICY_PROVIDER_IDS = [
 export const LLM_POLICY_PROVIDER_IDS = [
   ...modelRegistryData.cloudProviders.map((provider) => provider.id),
   "openrouter",
+  "codex",
   "custom",
 ] as const;
 
@@ -250,6 +251,7 @@ export function reasoningModelBelongsToProvider(providerId: string, modelId: str
   if (!modelId) return false;
   // Custom and OpenRouter ids are free-form; any remembered id is valid.
   // Tinfoil's separate live overlay is shared with the picker and policy defaults.
+  if (providerId === "codex") return modelId === "codex-default";
   if (providerId === "custom" || providerId === "openrouter") return true;
   return (
     getCloudModelProviders()
@@ -259,6 +261,7 @@ export function reasoningModelBelongsToProvider(providerId: string, modelId: str
 }
 
 function defaultLlmModel(mode: InferenceMode, providerId: string, bedrockRegion: string): string {
+  if (providerId === "codex") return "codex-default";
   if (providerId === "openrouter") return OPENROUTER_DEFAULT_MODEL;
   const providers =
     mode === "local"
@@ -3586,7 +3589,8 @@ export const selectResolvedLLMConfig = (
   const fallback =
     (mode === "local" && parent?.mode !== "local" && !localLlmModelIds.has(parent?.model ?? "")) ||
     (scope !== "dictationCleanup" &&
-      ((parent?.model ?? "").startsWith("openwhispr-text-edit-") ||
+      (parent?.provider === "codex" ||
+        (parent?.model ?? "").startsWith("openwhispr-text-edit-") ||
         (parent?.model ?? "").startsWith("openwhispr-cleanup-")))
       ? undefined
       : parent;

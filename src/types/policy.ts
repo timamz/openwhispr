@@ -31,7 +31,7 @@ export interface OrgPolicy {
   llm: {
     allowedLocalModels?: string[] | null;
     allowedModes: InferenceMode[];
-    /** Registry provider ids plus "custom" and "openrouter"; same forward-compat rule as transcription. */
+    /** Registry provider ids plus "custom", "openrouter" and "codex"; same forward-compat rule as transcription. */
     allowedByokProviders: string[];
     allowedEnterpriseProviders: string[];
   };

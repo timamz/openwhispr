@@ -837,7 +837,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
   saveAllKeysToEnv: () => ipcRenderer.invoke("save-all-keys-to-env"),
   syncStartupPreferences: (prefs) => ipcRenderer.invoke("sync-startup-preferences", prefs),
 
-  // Local reasoning
+  // Codex dictation and local reasoning
+  isCodexSignedIn: () => ipcRenderer.invoke("is-codex-signed-in"),
+  processCodexDictation: (text, systemPrompt) =>
+    ipcRenderer.invoke("process-codex-dictation", text, systemPrompt),
   processLocalReasoning: (text, modelId, agentName, config) =>
     ipcRenderer.invoke("process-local-reasoning", text, modelId, agentName, config),
   checkLocalReasoningAvailable: () => ipcRenderer.invoke("check-local-reasoning-available"),

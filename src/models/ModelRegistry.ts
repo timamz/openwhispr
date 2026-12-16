@@ -299,6 +299,7 @@ export function isProviderValidForMode(provider: string, mode: InferenceMode): b
       return (
         provider === "custom" ||
         provider === "openrouter" ||
+        provider === "codex" ||
         modelRegistry.getCloudProviders().some((p) => p.id === provider)
       );
     case "local":
@@ -326,6 +327,19 @@ function buildReasoningProviders(): ReasoningProviders {
       models: ep.models.map(toReasoningModel),
     };
   }
+
+  // A desktop-only adapter. Keep it out of the signed API catalog and onboarding.
+  providers.codex = {
+    name: "Codex",
+    models: [
+      {
+        value: "codex-default",
+        label: "Codex · ChatGPT",
+        description: "Use the installed Codex CLI with your ChatGPT sign-in. Only text goes to Codex.",
+        descriptionKey: "reasoning.codexDescription",
+      },
+    ],
+  };
 
   providers.local = {
     name: "Local AI",

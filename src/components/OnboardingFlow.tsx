@@ -12,6 +12,7 @@ import AssistantHotkeyPreview from "./onboarding/AssistantHotkeyPreview";
 import DemoStep from "./onboarding/DemoStep";
 import CalendarConnectionsStep from "./onboarding/CalendarConnectionsStep";
 import SetupChoiceStep from "./onboarding/SetupChoiceStep";
+import { applyCodexSetup } from "./onboarding/codexSetup";
 import { ByokProviderStep } from "./onboarding/ProviderSetupStep";
 import { LocalSetupStep, LocalSetupStepPlaceholder } from "./onboarding/LocalSetupStep";
 import { planLocalSetup, proceedWithLocalSetup } from "./onboarding/localSetupFlow";
@@ -738,7 +739,10 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const finalizeOnboarding = useCallback(
     // beforeComplete runs once nothing else can stop the finish, so its writes never
     // outlive a failed one.
-    async (mode: OnboardingCompletionMode, beforeComplete?: () => void) => {
+    async (
+      mode: OnboardingCompletionMode,
+      beforeComplete?: () => void | Promise<void | string>
+    ) => {
       if (isFinishing) return;
       setIsFinishing(true);
       showFatalError(null);
@@ -764,7 +768,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         // An older build's pending pick never reaches the tray; the local route
         // remembers its own rows still downloading in beforeComplete.
         discardPendingLocalSetup();
-        beforeComplete?.();
+        const setupError = await beforeComplete?.();
+        if (setupError) {
+          showFatalError(setupError);
+          return;
+        }
 
         const skippedAuth = session.authPath === "guest";
         localStorage.setItem("authenticationSkipped", String(skippedAuth));
@@ -1404,6 +1412,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               localSpaceGb={localSpaceGb}
               spokenLanguages={session.authPath === "guest" ? [] : settings.spokenLanguages}
               onSelect={(mode, options) => void handleSetupSelection(mode, options)}
+              onCodexSetup={
+                platform === "darwin" && session.authPath === "guest" && !localOnly
+                  ? () => void finalizeOnboarding("local", applyCodexSetup)
+                  : undefined
+              }
               onRequestAuthentication={requestCloudSetup}
             />
           </div>

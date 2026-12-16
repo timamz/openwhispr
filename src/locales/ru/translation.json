@@ -870,6 +870,8 @@
     }
   },
   "reasoning": {
+    "codexSetup": "Whisper Base + ChatGPT Codex · Английский / Русский",
+    "codexDescription": "Отправляет текст в установленный Codex CLI через ваш аккаунт ChatGPT. Ключ API не нужен.",
     "mode": {
       "cloud": "Облако",
       "local": "Локально",

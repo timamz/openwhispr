@@ -2950,6 +2950,12 @@ declare global {
         callback: (event: undefined, data: LocalLLMDownloadProgressEvent) => void
       ) => () => void;
 
+      isCodexSignedIn: () => Promise<boolean>;
+      processCodexDictation: (
+        text: string,
+        systemPrompt: string
+      ) => Promise<{ success: true; text: string } | ({ success: false } & IpcErrorFields)>;
+
       // Local reasoning
       processLocalReasoning: (
         text: string,

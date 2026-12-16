@@ -8866,6 +8866,18 @@ class IPCHandlers {
       this._syncStartupEnv(setVars, clearVars);
     });
 
+    ipcMain.handle("is-codex-signed-in", () => require("./codexDictation").isCodexSignedIn());
+
+    handleRemoteProduct("process-codex-dictation", async (_event, text, systemPrompt) => {
+      const { processCodexDictation } = require("./codexDictation");
+      const signal = this._productRequestContext.getStore().signal;
+      try {
+        return { success: true, text: await processCodexDictation(text, systemPrompt, signal) };
+      } catch (error) {
+        return { success: false, ...ipcErrorFields(error) };
+      }
+    });
+
     handleProduct("process-local-reasoning", async (event, text, modelId, _agentName, config) => {
       const LocalReasoningService = require("../services/localReasoningBridge").default;
       const signal = this._productRequestContext.getStore().signal;

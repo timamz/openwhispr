@@ -1980,6 +1980,14 @@ class ReasoningService extends BaseReasoningService {
         return true;
       }
 
+      if (
+        (settings.cleanupMode === "providers" && settings.cleanupProvider === "codex") ||
+        (settings.useDictationTranslation &&
+          settings.translationMode === "providers" &&
+          settings.translationProvider === "codex")
+      )
+        return true;
+
       if (settings.cleanupProvider === "custom" && settings.cleanupCloudBaseUrl?.trim()) {
         logger.logReasoning("API_KEY_CHECK", {
           customProvider: true,

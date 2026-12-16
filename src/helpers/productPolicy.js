@@ -191,6 +191,7 @@ function productOperationAllowed(snapshot, appVersion, channel, args = []) {
   if (channel === "cloud-agent-stream-start")
     return rules.isAgentAllowed(state) && llm("openwhispr");
   if (channel === "cloud-reason") return llm("openwhispr");
+  if (channel === "process-codex-dictation") return llm("providers", "codex");
   if (channel === "process-local-reasoning") return llm("local");
   if (channel === "process-anthropic-reasoning") return llm("providers", "anthropic");
   if (channel === "process-enterprise-reasoning") {

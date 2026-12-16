@@ -47,6 +47,7 @@ interface SetupChoiceStepProps {
   spokenLanguages?: string[];
   onSelect: (mode: SetupMode, options?: { selfHosted?: boolean }) => void;
   onRequestAuthentication: () => void;
+  onCodexSetup?: () => void;
 }
 
 interface MoreSetupOption {
@@ -178,6 +179,7 @@ export default function SetupChoiceStep({
   spokenLanguages,
   onSelect,
   onRequestAuthentication,
+  onCodexSetup,
 }: SetupChoiceStepProps) {
   useRegistryVersion();
   const { t, i18n } = useTranslation();
@@ -199,6 +201,24 @@ export default function SetupChoiceStep({
     };
   }, []);
   const [showMore, setShowMore] = useState(false);
+  const [codexReady, setCodexReady] = useState(false);
+  const offerCodex = Boolean(onCodexSetup) && policy.status === "unmanaged";
+  useEffect(() => {
+    if (!offerCodex) return;
+    let cancelled = false;
+    const api = window.electronAPI;
+    Promise.all([api.isCodexSignedIn(), api.listWhisperModels()])
+      .then(([signedIn, inventory]) => {
+        if (!cancelled)
+          setCodexReady(
+            signedIn && inventory.models.some((m) => m.model === "base" && m.downloaded)
+          );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [offerCodex]);
 
   const accuracyContext = useMemo(
     () => resolveSetupChoiceAccuracyContext(spokenLanguages, uiLanguage),
@@ -476,18 +496,32 @@ export default function SetupChoiceStep({
         )}
       </div>
 
-      {moreOptionsAllowed && (
-        <button
-          type="button"
-          onClick={() => setShowMore(true)}
-          className={cn(
-            "onboarding-pressable rounded-[38px] border border-[var(--onboarding-control-border)] px-4 py-1.5 text-xs font-medium leading-[1.4] text-[var(--onboarding-text-secondary)] hover:bg-[var(--onboarding-surface-hover)] hover:text-[var(--onboarding-text-primary)]",
-            FOCUS_RING_CLASS
-          )}
-        >
-          {t("onboarding.rehaul.setupChoice.showMore")}
-        </button>
-      )}
+      <div className="flex flex-wrap justify-center gap-2">
+        {offerCodex && codexReady && (
+          <button
+            type="button"
+            onClick={onCodexSetup}
+            className={cn(
+              "onboarding-pressable rounded-full bg-[var(--onboarding-accent)] px-4 py-1.5 text-xs font-medium text-white",
+              FOCUS_RING_CLASS
+            )}
+          >
+            {t("reasoning.codexSetup")}
+          </button>
+        )}
+        {moreOptionsAllowed && (
+          <button
+            type="button"
+            onClick={() => setShowMore(true)}
+            className={cn(
+              "onboarding-pressable rounded-[38px] border border-[var(--onboarding-control-border)] px-4 py-1.5 text-xs font-medium leading-[1.4] text-[var(--onboarding-text-secondary)] hover:bg-[var(--onboarding-surface-hover)] hover:text-[var(--onboarding-text-primary)]",
+              FOCUS_RING_CLASS
+            )}
+          >
+            {t("onboarding.rehaul.setupChoice.showMore")}
+          </button>
+        )}
+      </div>
 
       <Dialog open={showMore} onOpenChange={(open) => !open && setShowMore(false)}>
         <DialogContent

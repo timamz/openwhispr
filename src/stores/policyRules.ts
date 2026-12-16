@@ -34,6 +34,7 @@ const KNOWN_BYOK_PROVIDER_IDS: Record<PolicyScope, ReadonlySet<string>> = {
     "assemblyai", // Its Dictation endpoint always runs a provider-hosted rewrite.
     "custom",
     "openrouter",
+    "codex",
   ]),
 };
 

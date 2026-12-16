@@ -1,7 +1,7 @@
 # English and Russian dictation on macOS
 
-This fork uses OpenAI live transcription and separate cleanup prompts for English
-and Russian output. It tracks upstream OpenWhispr (rebased onto 1.12.7) and runs
+This fork supports local Whisper with ChatGPT Codex or OpenAI live transcription
+with an API key. Both setups use separate English and Russian prompts. It tracks upstream OpenWhispr (rebased onto 1.12.7) and runs
 as a normal signed macOS app, with a notch-style recording indicator in place of
 the floating dictation pill.
 
@@ -78,7 +78,37 @@ preview** enabled, the live text appears inside the island.
 `NSScreen.safeAreaInsets` and the auxiliary top areas, so the island matches the
 camera housing exactly.
 
-## Configure dictation
+## Dictation with ChatGPT Codex
+
+The macOS build can run both shortcuts without API keys. Whisper Base transcribes
+the recording on the Mac. OpenWhispr passes the text and your prompt to the
+installed Codex CLI. This uses your ChatGPT plan's Codex allowance and requires
+internet access. It does not join an existing coding thread.
+
+1. Run `codex login status`. If necessary, run `codex login` and choose ChatGPT.
+   Tested with Codex CLI 0.177.4. The app checks common installation paths,
+   including `~/.local/bin/codex` and the CLI in Codex.app.
+2. If Whisper Base is already downloaded, choose guest setup, grant the macOS
+   permissions, choose **Right Option**, then choose **Use Whisper Base + ChatGPT
+   Codex**. This preset appears on unmanaged Macs with a ChatGPT login and
+   Whisper Base installed. It uses automatic speech language detection, sets
+   both personal prompts, and adds **Command + Option** for Russian if there
+   is no translation shortcut yet.
+3. For an existing profile or a Mac without the model, select **Local → Whisper
+   → Base** in Speech to Text and download it. In the LLM settings, enable
+   cleanup and select **Providers → Codex → Codex · ChatGPT**. Repeat for
+   dictation translation. Keep the prompts and shortcuts below, use automatic
+   source detection, select Russian as the target and turn off cleanup first.
+   Use Prompt Studio to check each prompt.
+
+The Codex option covers dictation cleanup and translation. GPT Live Transcribe
+still requires its own API key if selected. Each Codex call checks for a ChatGPT
+login and runs an ephemeral, read-only session with a 30-second deadline.
+The app passes the input on stdin and only accepts a structured text result.
+If the CLI fails, dictation follows the normal raw transcript fallback without
+retrying through a paid API.
+
+## Configure dictation with an OpenAI API key
 
 The exact saved prompt texts and setting values are in
 [docs/personal-dictation-settings.json](docs/personal-dictation-settings.json).
@@ -123,18 +153,18 @@ settings and prompt text live in `Local Storage/leveldb`; the app also loads a
 
 To restore a profile, quit the app, restore its complete user-data directory from
 your backup, and start the app again. On a fresh
-profile, enter your API key in the app and apply the settings above. Check macOS
+profile, choose one of the setups above. Check macOS
 permissions again after moving the app.
 
 ## Verification
 
-The affected routing, model selection, and keyboard tests pass: 140 tests.
-TypeScript checking and the macOS Globe-listener build command also pass.
+Run the Codex bridge, routing, model selection and keyboard checks with Node 24.
 
 ```sh
 npm run typecheck
 npm run compile:globe
-node --import tsx --test test/helpers/macCommandOptionGesture.test.js \
+node --import tsx --test test/helpers/codexDictation.test.js \
+  test/helpers/macCommandOptionGesture.test.js \
   test/helpers/globeKeyManager.test.js test/helpers/hotkeySlotRollback.test.js \
   test/helpers/hotkeyValidation.test.js test/helpers/dictationStreamingMatrix.test.js \
   test/helpers/meetingTranscriptionRouting.test.js \

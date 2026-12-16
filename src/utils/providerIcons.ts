@@ -35,6 +35,7 @@ export const PROVIDER_ICONS: Record<string, string> = {
   "openwhispr-local": openwhisprIcon,
   oruk: orukIcon,
   openai: openaiIcon,
+  codex: openaiIcon,
   whisper: openaiIcon,
   anthropic: anthropicIcon,
   gemini: geminiIcon,
@@ -67,6 +68,7 @@ export function getProviderIcon(provider: string): string | undefined {
 
 export const MONOCHROME_PROVIDERS = [
   "openai",
+  "codex",
   "whisper",
   "anthropic",
   "openai-oss",
