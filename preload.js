@@ -1313,6 +1313,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
     "recording-island-level",
     (callback) => (_event, level) => callback(level)
   ),
+  // The island renderer subscribes late (after i18n and React mount), so it
+  // says when it is listening and the main process then sends what it missed.
+  notifyRecordingIslandReady: () => ipcRenderer.send("recording-island-ready"),
   onRecordingIslandText: registerListener(
     "recording-island-text",
     (callback) => (_event, text) => callback(text)

@@ -67,6 +67,9 @@ class RecordingIsland {
     this.layout = null;
     this.notchInfo = [];
     this._loadPromise = null;
+    // True once the renderer says its listeners are attached. Messages sent
+    // earlier are dropped, and the ready handshake replays the current state.
+    this._windowReady = false;
     this._hideTimer = null;
     this._lastPreviewText = "";
     this._onDisplaysChanged = () => this._refreshNotchInfo();
@@ -174,9 +177,24 @@ class RecordingIsland {
     win.setBounds(resolveIslandWindowBounds(display), false);
     this._send("recording-island-update", this._snapshot());
     if (!win.isVisible()) {
+      this._joinAllSpaces(win);
       win.showInactive();
       WindowPositionUtil.setupAlwaysOnTop(win, { level: "screen-saver" });
     }
+  }
+
+  // Re-asserts membership of every Space, full-screen ones included, right
+  // before each show. setupAlwaysOnTop skips this once AppKit reports the
+  // window as on all workspaces, which can leave it stuck on a single Space.
+  // Done only while hidden, so it cannot blink. skipTransformProcessType keeps
+  // Electron from showing or hiding the Dock icon as a side effect.
+  _joinAllSpaces(win) {
+    if (process.platform !== "darwin") return;
+    win.setVisibleOnAllWorkspaces(false, { skipTransformProcessType: true });
+    win.setVisibleOnAllWorkspaces(true, {
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true,
+    });
   }
 
   // The screen the user is working on: where the pointer is.
@@ -206,7 +224,7 @@ class RecordingIsland {
 
   _send(channel, payload) {
     const win = this.window;
-    if (!win || win.isDestroyed() || win.webContents.isLoading()) return;
+    if (!win || win.isDestroyed() || !this._windowReady) return;
     win.webContents.send(channel, payload);
   }
 
@@ -216,6 +234,7 @@ class RecordingIsland {
     }
     const win = new BrowserWindow(ISLAND_WINDOW_CONFIG);
     this.window = win;
+    this._windowReady = false;
     win.setIgnoreMouseEvents(true);
     WindowPositionUtil.setupAlwaysOnTop(win, { level: "screen-saver" });
     win.on("closed", () => {
@@ -225,13 +244,20 @@ class RecordingIsland {
       }
     });
     win.webContents.on("render-process-gone", () => {
-      if (this.window === win && !win.isDestroyed()) win.destroy();
+      if (this.window !== win) return;
+      this._windowReady = false;
+      if (!win.isDestroyed()) win.destroy();
     });
-    // A late-loading renderer catches up with the dictation already under way.
-    win.webContents.on("did-finish-load", () => {
-      if (this.window === win && this.phase !== "idle") {
-        this._send("recording-island-update", this._snapshot());
-      }
+    win.webContents.on("did-start-loading", () => {
+      if (this.window === win) this._windowReady = false;
+    });
+    // In Electron 43 isLoading() is still true at did-finish-load, and the
+    // renderer subscribes even later (after i18n and React mount), so the
+    // renderer announces itself and catches up with the dictation under way.
+    win.webContents.ipc.on("recording-island-ready", () => {
+      if (this.window !== win || win.isDestroyed()) return;
+      this._windowReady = true;
+      this._send("recording-island-update", this._snapshot());
     });
 
     this._loadPromise = this._load(win)

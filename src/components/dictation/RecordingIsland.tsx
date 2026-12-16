@@ -122,6 +122,8 @@ export default function RecordingIsland() {
     const disposeText = window.electronAPI?.onRecordingIslandText?.((value: string) =>
       setText(value || "")
     );
+    // Anything sent before these listeners existed was lost; ask for it again.
+    window.electronAPI?.notifyRecordingIslandReady?.();
     return () => {
       disposeUpdate?.();
       disposeText?.();
