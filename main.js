@@ -1659,7 +1659,9 @@ async function startApp() {
 
   await windowManager.setActivationModeCache(environmentManager.getActivationMode());
   windowManager.setFloatingIconAutoHide(environmentManager.getFloatingIconAutoHide());
-  windowManager.recordingIsland = new RecordingIsland();
+  windowManager.recordingIsland = new RecordingIsland(() =>
+    windowManager.cancelDictationExternal()
+  );
   windowManager.recordingIsland.setEnabled(environmentManager.getRecordingIslandEnabled?.());
   windowManager.setPanelStartPosition(environmentManager.getPanelStartPosition());
 

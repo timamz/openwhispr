@@ -3584,6 +3584,8 @@ declare global {
       onRecordingIslandLevel?: (callback: (level: number) => void) => () => void;
       onRecordingIslandText?: (callback: (text: string) => void) => () => void;
       notifyRecordingIslandReady?: () => void;
+      setRecordingIslandCancelHovered?: (hovered: boolean) => void;
+      cancelIslandRecording?: (startedAt: number) => void;
       notifyStartMinimizedChanged?: (enabled: boolean) => void;
       notifyPanelStartPositionChanged?: (position: string) => void;
       getMainWindowHorizontalDirection?: () => Promise<"left" | "right">;

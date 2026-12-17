@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { X } from "../icons";
 import { createWaveformLevelTracker } from "./waveformMath";
 
 // A Dynamic Island-style recording indicator. On a notched MacBook display it
@@ -21,7 +23,7 @@ interface IslandUpdate {
   text: string;
 }
 
-const WING_WIDTH = 68;
+const WING_WIDTH = 82;
 const FREE_STANDING_GAP = 10;
 const TEXT_ROW_HEIGHT = 30;
 const EXPANDED_WIDTH = 440;
@@ -99,6 +101,7 @@ function useWaveformBars(phase: Phase) {
 }
 
 export default function RecordingIsland() {
+  const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>("idle");
   const [startedAt, setStartedAt] = useState(0);
   const [layout, setLayout] = useState<IslandLayout>(DEFAULT_LAYOUT);
@@ -141,6 +144,7 @@ export default function RecordingIsland() {
 
   const elapsed = useElapsed(phase, startedAt);
   const bars = useWaveformBars(phase);
+  const cancelLabel = t("app.buttons.cancelRecording");
 
   const centre = layout.hasNotch ? layout.notchWidth : FREE_STANDING_GAP;
   const compactWidth = centre + WING_WIDTH * 2;
@@ -198,6 +202,19 @@ export default function RecordingIsland() {
                 />
               ))}
             </div>
+            {phase === "recording" && (
+              <button
+                type="button"
+                className="ri-cancel"
+                aria-label={cancelLabel}
+                title={cancelLabel}
+                onMouseOver={() => window.electronAPI?.setRecordingIslandCancelHovered?.(true)}
+                onMouseOut={() => window.electronAPI?.setRecordingIslandCancelHovered?.(false)}
+                onClick={() => window.electronAPI?.cancelIslandRecording?.(startedAt)}
+              >
+                <X size={14} strokeWidth={2.5} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
         <div className="ri-text" style={{ height: showText ? TEXT_ROW_HEIGHT : 0 }}>
@@ -286,6 +303,27 @@ const ISLAND_CSS = `
   padding-right: 15px;
   transform-origin: left center;
 }
+.ri-recording .ri-wing-right {
+  padding-right: 6px;
+  gap: 9px;
+}
+.ri-cancel {
+  pointer-events: auto;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 120ms ease;
+}
+.ri-cancel svg { pointer-events: none; }
+.ri-cancel:hover { background: #d6332a; }
+.ri-cancel:active { background: #ae271f; }
 .ri-centre {
   flex: none;
 }

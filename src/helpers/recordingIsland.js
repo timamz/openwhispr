@@ -3,8 +3,7 @@
 // dictation records and processes, then folds back away when it is idle.
 //
 // It replaces the floating dictation pill as the recording indicator. The
-// window is click-through and never takes focus, so the app being dictated into
-// keeps the keyboard and receives the paste.
+// window only accepts clicks over Cancel and never takes keyboard focus.
 const path = require("path");
 const { execFile } = require("child_process");
 const { BrowserWindow, screen } = require("electron");
@@ -49,6 +48,7 @@ const ISLAND_WINDOW_CONFIG = {
   fullscreenable: false,
   skipTaskbar: true,
   focusable: false,
+  acceptFirstMouse: true,
   hasShadow: false,
   alwaysOnTop: true,
   // Lets a frameless window sit over the menu bar, where the notch is.
@@ -58,7 +58,8 @@ const ISLAND_WINDOW_CONFIG = {
 };
 
 class RecordingIsland {
-  constructor() {
+  constructor(onCancel) {
+    this.onCancel = onCancel;
     this.window = null;
     // main.js turns it on from the saved setting (on unless the user opted out).
     this.enabled = false;
@@ -106,6 +107,12 @@ class RecordingIsland {
     if (next === previous) return;
     this.phase = next;
     if (!this.enabled) return;
+
+    // Removing a hovered button doesn't fire mouseleave. Release the menu bar
+    // immediately, even while the island is still folding away.
+    if (previous === "recording" && this.window && !this.window.isDestroyed()) {
+      this.window.setIgnoreMouseEvents(true, { forward: true });
+    }
 
     if (next === "idle") {
       this._lastPreviewText = "";
@@ -218,6 +225,7 @@ class RecordingIsland {
     clearTimeout(this._hideTimer);
     this._hideTimer = null;
     if (this.window && !this.window.isDestroyed() && this.window.isVisible()) {
+      this.window.setIgnoreMouseEvents(true, { forward: true });
       this.window.hide();
     }
   }
@@ -235,7 +243,7 @@ class RecordingIsland {
     const win = new BrowserWindow(ISLAND_WINDOW_CONFIG);
     this.window = win;
     this._windowReady = false;
-    win.setIgnoreMouseEvents(true);
+    win.setIgnoreMouseEvents(true, { forward: true });
     WindowPositionUtil.setupAlwaysOnTop(win, { level: "screen-saver" });
     win.on("closed", () => {
       if (this.window === win) {
@@ -258,6 +266,15 @@ class RecordingIsland {
       if (this.window !== win || win.isDestroyed()) return;
       this._windowReady = true;
       this._send("recording-island-update", this._snapshot());
+    });
+    win.webContents.ipc.on("recording-island-cancel-hovered", (_event, hovered) => {
+      if (this.window !== win || win.isDestroyed()) return;
+      const capture = this.enabled && this.phase === "recording" && hovered === true;
+      win.setIgnoreMouseEvents(!capture, { forward: true });
+    });
+    win.webContents.ipc.on("recording-island-cancel", (_event, startedAt) => {
+      if (this.window !== win || win.isDestroyed() || !this.enabled) return;
+      if (this.phase === "recording" && startedAt === this.startedAt) this.onCancel();
     });
 
     this._loadPromise = this._load(win)
